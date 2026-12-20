@@ -547,6 +547,11 @@ var ORDER_KEY='';
 var SUPABASE_URL='https://qctxfkkrntcbqryckftt.supabase.co', SUPABASE_KEY='sb_publishable_zXaqXumQzC6hyM4tDQmJUw_a-EkNsfL';
 var sb=null;try{if(SUPABASE_URL&&SUPABASE_KEY&&window.supabase)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){sb=null}
 var CU=null,isAdmin=false,wantAdmin=false;
+var ADMIN_NAMES={
+  'tayem':'tayem.elrasol@gmail.com',
+  'karma':'karma.wael.atef.5904@gmail.com',
+  'malak':'malak.hussam.magdy.4223@gmail.com'
+};
 $('#cmail').textContent=CONTACT_EMAIL;$('#cmail').href='mailto:'+CONTACT_EMAIL;
 /* message in a bottle */
 function bottleSend(d,done){
@@ -666,8 +671,10 @@ async function signUp(name,email,pw){
 }
 async function logIn(email,pw){
  if(!sb)return 'accounts are not set up yet.';
- var r=await sb.auth.signInWithPassword({email:email.trim().toLowerCase(),password:pw});
- if(r.error)return 'incorrect email or password.';
+ var id=email.trim().toLowerCase();
+ if(wantAdmin&&ADMIN_NAMES[id])id=ADMIN_NAMES[id];
+ var r=await sb.auth.signInWithPassword({email:id,password:pw});
+ if(r.error)return wantAdmin?'incorrect name or password.':'incorrect email or password.';
  await refreshUser();return null;
 }
 async function logOut(){try{if(sb)await sb.auth.signOut()}catch(e){}CU=null;isAdmin=false}
@@ -689,6 +696,10 @@ function openAuth(mode){
   w.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-pressed',t.dataset.m===m)});
   $('#atitle').textContent=m==='login'?(wantAdmin?'admin login':'welcome back'):'join riva';
   $('#lname').hidden=(m==='login');
+  var emLbl=form.email.closest('label');
+  emLbl.firstChild.textContent=(wantAdmin&&m==='login')?'name':'email';
+  form.email.type=(wantAdmin&&m==='login')?'text':'email';
+  form.email.autocomplete=(wantAdmin&&m==='login')?'username':'email';
   form.password.autocomplete=m==='login'?'current-password':'new-password';
   $('#asub').textContent=m==='login'?'log in':'create my account';
   $('#aswap').innerHTML=m==='login'?'new here? <a href="#" data-m="signup">create an account</a>':'already have an account? <a href="#" data-m="login">log in</a>';
