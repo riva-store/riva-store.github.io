@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>naya mare | swimwear</title>
+<title>riva | swimwear</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gloock&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -241,11 +241,46 @@ button.btn{cursor:pointer;font-family:var(--sans)}
 .corow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.92rem}
 #page-checkout .shop{padding:50px 0 80px}
 .cform h2{font-family:var(--serif);font-weight:400;font-size:1.5rem}
+/* ---- laptop + mobile polish ---- */
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:clip}
+button,a,select{touch-action:manipulation}
+img,svg{max-width:100%}
+.wrap{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.cards{grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))}
+.prow>span:first-child{min-width:0;overflow-wrap:anywhere}
+@media(min-width:1200px){.wrap{max-width:1180px}}
+@media(max-width:760px){
+ input,select,textarea{font-size:16px!important}
+ .cosum{position:static}
+ footer .cols>div:first-child{grid-column:1/-1}
+ .hero{min-height:min(88svh,700px);padding:70px 0 80px}
+ .shop,.contact,.news{padding-top:50px;padding-bottom:50px}
+ .news input{min-width:0;width:100%}.news form{flex-direction:column;align-items:stretch}
+ .arow{width:100%}.arow .btn,.arow button{flex:1 1 auto;text-align:center}
+ .prow{align-items:flex-start}
+ .drawer{width:100%}
+}
+@media(max-width:480px){
+ .wrap{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+ nav{gap:8px}.logo{font-size:1.25rem}
+ .bag{padding:6px 11px;font-size:.78rem}#acct{max-width:84px}
+ nav>div{gap:6px!important}
+ .cform,.acard{padding:18px 16px}
+ .ptitle{letter-spacing:-1px}
+ .tab{padding:8px 14px}
+}
+@media(pointer:coarse){
+ .sw{width:32px;height:32px}.pdp .sw{width:38px;height:38px}
+ .qty button{width:34px;height:34px}.qrow button{width:40px;height:40px}
+ .sz{padding:10px 18px}.rm{padding:6px 0}.burger{padding:6px 8px}
+ nav ul a{padding:16px 20px}
+}
 </style>
 </head>
 <body>
 <header><div class="wrap"><nav>
-  <a class="logo" href="#home">naya mare<span>.</span></a>
+  <a class="logo" href="#home">riva<span>.</span></a>
   <ul id="menu">
     <li><a href="#home" data-page="home">home</a></li>
     <li><a href="#women" data-page="women">women</a></li>
@@ -329,12 +364,12 @@ button.btn{cursor:pointer;font-family:var(--sans)}
   <div class="fwave" aria-hidden="true"></div>
   <div class="wrap">
     <div class="cols">
-      <div><div class="logo">naya mare.</div><p style="opacity:.7;margin-top:8px;max-width:240px">Swimwear for salty hair and slow afternoons.</p><a href="#admin" id="adminlink" class="fadm">admin login</a></div>
+      <div><div class="logo">riva.</div><p style="opacity:.7;margin-top:8px;max-width:240px">Swimwear for salty hair and slow afternoons.</p><a href="#admin" id="adminlink" class="fadm">admin login</a></div>
       <div><h4>shop</h4><ul><li><a href="#women" data-filter="bikini">bikinis</a></li><li><a href="#women" data-filter="onepiece">one pieces</a></li><li><a href="#men">men's trunks</a></li></ul></div>
       <div><h4>help</h4><ul><li><a href="#contact">contact us</a></li><li><a href="#top" class="soon">size guide</a></li><li><a href="#top" class="soon">shipping</a></li><li><a href="#top" class="soon">returns</a></li></ul></div>
       <div><h4>follow</h4><ul><li><a href="#top" class="soon">instagram</a></li><li><a href="#top" class="soon">tiktok</a></li></ul></div>
     </div>
-    <div class="fine"><span>&copy; 2026 naya mare</span><span>made with love by the sea</span></div>
+    <div class="fine"><span>&copy; 2026 riva</span><span>made with love by the sea</span></div>
   </div>
 </footer>
 
@@ -408,7 +443,7 @@ function cardHtml(p){
  +'<select aria-label="Size">'+p.sizes.map(function(z,i){return '<option'+(i===1?' selected':'')+'>'+z+'</option>'}).join('')+'</select></div>'
  +'<button class="add">add to bag</button></article>';
 }
-function renderInto(sel,list){$(sel).innerHTML=list.map(cardHtml).join('')}
+function renderInto(sel,list){$(sel).innerHTML=list.length?list.map(cardHtml).join(''):'<p class="noord">nothing here yet. check back soon.</p>'}
 function setFilter(f){
  document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-pressed',t.dataset.filter===f)});
  renderInto('#cards-women',PRODUCTS.filter(function(p){return grp(p)==='women'&&(f==='all'||p.type===f)}));
@@ -433,7 +468,7 @@ function fillArt(){
   var t=el.querySelector('.fl')||el;t.innerHTML=art(el.dataset.art,el.dataset.c);
  });
  var items=[['umbrella','#2fa4bf'],['slipper','#25506e'],['shovel','#e8c872'],['umbrella','#f1b5c2'],['slipper','#2fa4bf'],['shovel','#25506e'],['umbrella','#25506e'],['slipper','#e8c872'],['shovel','#2fa4bf']];
- var one=items.map(function(x,i){return art(x[0],x[1])+(i%3===2?'<em>naya mare</em>':'')}).join('');
+ var one=items.map(function(x,i){return art(x[0],x[1])+(i%3===2?'<em>riva</em>':'')}).join('');
  $('#track').innerHTML=one+one;
 }
 function renderAll(){
@@ -488,7 +523,7 @@ $('#items').addEventListener('click',function(e){
 });
 
 /* contact */
-var CONTACT_EMAIL='hello@nayamare.com', WHATSAPP='201000000000';
+var CONTACT_EMAIL='hello@riva.com', WHATSAPP='201000000000';
 $('#cmail').textContent=CONTACT_EMAIL;$('#cmail').href='mailto:'+CONTACT_EMAIL;
 $('#cwa').href='https://wa.me/'+WHATSAPP;
 /* message in a bottle */
@@ -506,7 +541,7 @@ function bottleSend(d,done){
  var sc=w.querySelector('.bscene'),z=Math.min(1,(innerWidth-60)/340);if(z<1)sc.style.zoom=z;
  var paper=w.querySelector('.paper'),cork=w.querySelector('.cork'),sail=w.querySelector('.sail'),cap=w.querySelector('#bcap'),btn=w.querySelector('#bdone');
  var bs=paper.querySelectorAll('b'),sp=paper.querySelector('span');
- bs[0].textContent='dear naya mare,';
+ bs[0].textContent='dear riva,';
  sp.textContent=msg.length>100?msg.slice(0,97)+'...':msg;
  bs[1].textContent='from '+name;
  var T=function(f,t){setTimeout(f,t)};
@@ -541,7 +576,7 @@ $('#cform').addEventListener('submit',function(e){
  e.preventDefault();
  var f=e.target,d=new FormData(f),b=f.querySelector('button[type=submit]');
  var body='Name: '+d.get('name')+'\nEmail: '+d.get('email')+'\n\n'+d.get('message');
- var url='mailto:'+CONTACT_EMAIL+'?subject='+encodeURIComponent('naya mare: '+d.get('topic'))+'&body='+encodeURIComponent(body);
+ var url='mailto:'+CONTACT_EMAIL+'?subject='+encodeURIComponent('riva: '+d.get('topic'))+'&body='+encodeURIComponent(body);
  var name=d.get('name');
  b.disabled=true;f.reset();
  bottleSend(d,function(){
@@ -630,7 +665,7 @@ function openAuth(mode){
  function setMode(x){
   m=x;
   w.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-pressed',t.dataset.m===m)});
-  $('#atitle').textContent=m==='login'?'welcome back':'join naya mare';
+  $('#atitle').textContent=m==='login'?'welcome back':'join riva';
   $('#lname').hidden=(m==='login');
   form.password.autocomplete=m==='login'?'current-password':'new-password';
   $('#asub').textContent=m==='login'?'log in':'create my account';
@@ -695,13 +730,13 @@ var INFO={
 5:['Our everyday swim trunks with a comfortable elastic waist and drawstring. Lightweight and built for the beach.',['Mid-thigh length','Elastic waist with drawstring','Mesh lining, side pockets','Quick-dry fabric']],
 6:['Relaxed board shorts with a secure waist and a longer length, made for surf days and long afternoons.',['Knee-length fit','Velcro fly with drawstring','Back pocket','Fast-drying, stretch fabric']]};
 /* ---- admin: editable store (saved in this browser) ---- */
-PRODUCTS.forEach(function(p){var i=INFO[p.id];p.desc=i[0];p.details=i[1];p.best=[1,3,5].indexOf(p.id)>-1;p.img=''});
-var DEFAULTS=JSON.stringify(PRODUCTS),PROMO0=[{code:'SEA10',type:'percent',value:10,active:true}];
-try{var sp=JSON.parse(localStorage.getItem('nm_products')||'null');if(sp&&sp.length)PRODUCTS=sp}catch(e){}
+PRODUCTS=[];
+var PROMO0=[{code:'SEA10',type:'percent',value:10,active:true}];
+try{var sp=JSON.parse(localStorage.getItem('nm_products2')||'null');if(sp&&sp.length)PRODUCTS=sp}catch(e){}
 var PROMOS=JSON.parse(JSON.stringify(PROMO0));
 try{var pm=JSON.parse(localStorage.getItem('nm_promos')||'null');if(pm)PROMOS=pm}catch(e){}
 var promoCode='';try{promoCode=localStorage.getItem('nm_promo')||''}catch(e){}
-function saveStore(){try{localStorage.setItem('nm_products',JSON.stringify(PRODUCTS));localStorage.setItem('nm_promos',JSON.stringify(PROMOS))}catch(e){toast('could not save, storage is full')}}
+function saveStore(){try{localStorage.setItem('nm_products2',JSON.stringify(PRODUCTS));localStorage.setItem('nm_promos',JSON.stringify(PROMOS))}catch(e){toast('could not save, storage is full')}}
 function refresh(){state={};saveStore();renderAll();drawCart()}
 function bestOf(){var b=PRODUCTS.filter(function(p){return p.best});return (b.length?b:PRODUCTS.slice(0,3)).slice(0,6)}
 function clearPromo(){promoCode='';try{localStorage.removeItem('nm_promo')}catch(e){}}
@@ -770,7 +805,7 @@ $('#cobox').addEventListener('click',function(e){
 $('#cobox').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='pin'){e.preventDefault();var b=document.querySelector('[data-co="prm"]');if(b)b.click()}});
 $('#cobox').addEventListener('submit',function(e){
  e.preventDefault();if(!cart.length)return;
- var d=new FormData(e.target),no='NM-'+Math.floor(100000+Math.random()*900000),sub=cartSub(),pr=promoFor(),total=sub-(pr?discOf(pr,sub):0);
+ var d=new FormData(e.target),no='RV-'+Math.floor(100000+Math.random()*900000),sub=cartSub(),pr=promoFor(),total=sub-(pr?discOf(pr,sub):0);
  var items=cart.map(function(i){var p=PRODUCTS.filter(function(x){return x.id===i.id})[0];return {name:p.name,color:i.color,size:i.size,qty:i.qty,price:p.price}});
  var u=me(),note;
  if(u){
@@ -818,7 +853,7 @@ function renderAdmin(){
  var h='<p class="eyebrow">admin</p><h1 class="ptitle">hello, '+esc(admin())+'</h1><div class="cta" style="justify-content:flex-start"><a class="btn ghost" href="#home">view store</a><button class="btn ghost" id="alogout" type="button">log out</button></div>'
  +'<div class="tabs" style="margin-top:30px"><button class="tab" data-at="items" aria-pressed="'+(atab==='items')+'">items</button><button class="tab" data-at="promos" aria-pressed="'+(atab==='promos')+'">promo codes</button></div>';
  if(atab==='items'){
-  h+='<div class="cta" style="justify-content:flex-start;margin-bottom:18px"><a class="btn" href="#admin-new">+ add new item</a><button class="btn ghost" data-a="reset" type="button">reset store to defaults</button></div>';
+  h+='<div class="cta" style="justify-content:flex-start;margin-bottom:18px"><a class="btn" href="#admin-new">+ add new item</a></div>';
   PRODUCTS.forEach(function(p){
    h+='<div class="prow" data-id="'+p.id+'"><span><b>'+esc(p.name)+'</b> &middot; '+esc(p.label)+' &middot; '+money(p.price)+' &middot; '+p.colors.map(function(c){return esc(c[0])}).join(', ')+'</span><span class="arow" style="margin:0"><a class="btn ghost" href="#admin-item-'+p.id+'">edit</a><button class="btn ghost" data-a="del" type="button">remove</button></span></div>';
   });
@@ -861,8 +896,6 @@ $('#adminbox').addEventListener('click',function(e){
  }else if(a==='del'){
   var row=b.closest('[data-id]');
   if(sure(b)){PRODUCTS=PRODUCTS.filter(function(x){return x.id!=row.dataset.id});refresh();renderAdmin();toast('item removed')}
- }else if(a==='reset'){
-  if(sure(b)){PRODUCTS=JSON.parse(DEFAULTS);PROMOS=JSON.parse(JSON.stringify(PROMO0));refresh();renderAdmin();toast('store reset to defaults')}
  }else if(a==='padd'){
   var code=cl($('#pc').value.trim().toUpperCase()).replace(/\s+/g,''),type=$('#pt').value,val=+$('#pv').value;
   if(!code)return toast('enter a code');
