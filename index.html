@@ -1,4 +1,7 @@
-!DOCTYPE html>
+
+Riva
+ · HTML
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -34,7 +37,7 @@ nav ul.open{display:flex}nav ul a{display:block;padding:14px 20px}}
 .hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 50% 42% at 50% 46%,color-mix(in srgb,var(--bg) 48%,transparent) 0,color-mix(in srgb,var(--bg) 22%,transparent) 55%,transparent 100%)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .hero .w{display:inline-block}
-
+ 
 .bow{width:64px;margin:0 auto 14px;color:var(--accent)}
 .eyebrow{font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(3rem,10vw,7rem);line-height:.95;margin:14px 0 20px;letter-spacing:-2px}
@@ -304,7 +307,7 @@ img,svg{max-width:100%}
     <button class="burger" id="burger" aria-label="Menu">&#9776;</button>
   </div>
 </nav></div></header>
-
+ 
 <main id="top">
 <div id="page-home" class="page">
 <section class="hero"><canvas class="ocean" id="ocean" aria-hidden="true"></canvas><div class="wrap">
@@ -314,8 +317,8 @@ img,svg{max-width:100%}
   <p class="sub pop">Bikinis, one pieces and trunks that move with you from the first dip to the last golden hour.</p>
   <div class="cta"><a class="btn pop" href="#women">shop women</a><a class="btn ghost pop" href="#men">shop men</a></div>
 </div></section>
-
-
+ 
+ 
 <section class="strip" aria-hidden="true"><div class="track" id="track"></div></section>
 <section class="cats"><div class="wrap"><div class="catgrid">
   <a class="cat" href="#women"><div class="cthumb" id="cat-w" style="background-color:#cfe8f0"></div><h3>for her</h3><span>bikinis and one pieces</span></a>
@@ -369,7 +372,7 @@ img,svg{max-width:100%}
 <div id="page-checkout" class="page" hidden><section class="shop"><div class="wrap" id="cobox"></div></section></div>
 <section class="pdp page" id="pdp" hidden></section>
 </main>
-
+ 
 <footer>
   <div class="fwave" aria-hidden="true"></div>
   <div class="wrap">
@@ -382,7 +385,7 @@ img,svg{max-width:100%}
     <div class="fine"><span>&copy; 2026 riva</span><span>made with love by the sea</span></div>
   </div>
 </footer>
-
+ 
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="drawer" aria-label="Shopping bag">
   <div class="dh"><h2>your bag</h2><button class="x" id="close" aria-label="Close">&times;</button></div>
@@ -390,7 +393,7 @@ img,svg{max-width:100%}
   <div class="df"><div class="tot"><span>subtotal</span><span id="total">EGP 0</span></div><button class="btn" id="checkout" disabled>checkout</button></div>
 </aside>
 <div class="toast" id="toast" role="status"></div>
-
+ 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
 (function(){
@@ -447,7 +450,7 @@ try{cart=JSON.parse(localStorage.getItem('nm_cart')||'[]')}catch(e){cart=[]}
 function save(){try{localStorage.setItem('nm_cart',JSON.stringify(cart))}catch(e){}}
 var toastT;
 function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},1800)}
-
+ 
 /* render products */
 var state={};
 function grp(p){return p.type==='trunks'?'men':'women'}
@@ -495,7 +498,7 @@ function renderAll(){
  renderInto('#cards-home',bestOf());
  $('#cat-w').innerHTML=ph('images/women.jpg','','bikini','#2fa4bf','Women\'s swimwear',prev('women'));$('#cat-m').innerHTML=ph('images/men.jpg','','trunks','#25506e','Men\'s swimwear',prev('men'));
 }
-
+ 
 /* cart */
 function addToCart(p,ci,size,q){
  var col=p.colors[ci],key=p.id+'|'+col[0]+'|'+size;
@@ -538,7 +541,7 @@ $('#items').addEventListener('click',function(e){
  var a=e.target.closest('[data-auth]');if(a){openCart(false);openAuth(a.dataset.auth)}
  if(e.target.closest('#vo'))openCart(false);
 });
-
+ 
 /* contact */
 var CONTACT_EMAIL='support.riva@gmail.com';
 /* OPTIONAL EMAIL ALERTS: paste a free Web3Forms access key (web3forms.com) to also get each order and message by email. */
@@ -608,7 +611,7 @@ $('#cform').addEventListener('submit',function(e){
   if(!sentOk)location.href=url;
  });
 });
-
+ 
 /* page transitions: mustache for him, lipstick for her */
 var TX={
  men:{color:'#12324a',svg:'<svg viewBox="0 0 200 100" aria-hidden="true"><path d="M100 38C88 26 70 24 54 30C40 35 30 32 20 22C16 36 22 56 40 62C52 66 62 60 72 54C84 50 94 54 100 62C106 54 116 50 128 54C138 60 148 66 160 62C178 56 184 36 180 22C170 32 160 35 146 30C130 24 112 26 100 38Z" fill="#12324a" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M60 38C74 34 88 38 96 46M140 38C126 34 112 38 104 46" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/></svg>'},
@@ -638,7 +641,7 @@ document.addEventListener('click',function(e){
  e.preventDefault();
  goWith(a.getAttribute('href')==='#men'?'men':'women',a.getAttribute('href'));
 });
-
+ 
 /* accounts: Supabase auth */
 function me(){return CU}
 /* admin usernames map to real Supabase accounts: tayem -> support.riva+tayem@gmail.com */
@@ -744,7 +747,7 @@ async function renderAccount(){
 $('#acctbox').addEventListener('click',function(e){
  if(e.target.closest('#logout')){logOut().then(function(){updateAuthUI();toast('you have been logged out');location.hash='home';route()})}
 });
-
+ 
 /* misc */
 $('#burger').addEventListener('click',function(){$('#menu').classList.toggle('open')});
 $('#form').addEventListener('submit',function(e){
@@ -752,7 +755,7 @@ $('#form').addEventListener('submit',function(e){
 });
 document.querySelectorAll('.soon').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();toast('coming soon')})});
 document.querySelectorAll('#menu a').forEach(function(a){a.addEventListener('click',function(){$('#menu').classList.remove('open')})});
-
+ 
 /* product pages */
 var INFO={
 1:['A mix-and-match bikini set with a flattering triangle top and a medium-coverage bottom. Soft, stretchy and quick to dry.',['Top and bottom sold as a set','Four-way stretch recycled fabric','UPF 50 sun protection','Removable padding']],
@@ -780,12 +783,12 @@ async function sendMsg(kind,name,email,topic,body){
  }catch(e){return false}
 }
 function bestOf(){var b=PRODUCTS.filter(function(p){return p.best});return (b.length?b:PRODUCTS.slice(0,3)).slice(0,6)}
-
+ 
 /* admin: a real Supabase account that is listed in the admins table */
 function admin(){return isAdmin&&CU?CU.name:''}
 function openAdminLogin(){if(!sb){toast('admin is not set up yet');return}wantAdmin=true;openAuth('login')}
 $('#adminlink').addEventListener('click',function(e){e.preventDefault();if(isAdmin)location.hash='admin';else openAdminLogin()});
-
+ 
 /* checkout page */
 var coDone=false;
 function renderCheckout(){
@@ -842,7 +845,7 @@ $('#cobox').addEventListener('submit',async function(e){
  $('#cobox').innerHTML='<p class="eyebrow">order placed</p><h1 class="ptitle">thank you!</h1><p class="psub">order '+esc(no)+', total '+money(total)+'. pay on delivery.</p><p class="psub">'+'we got your order and will contact you on '+esc(ship.phone)+' to confirm.'+'</p><p class="psub">'+note+'</p><a class="btn" href="#home" style="margin-top:10px">back to the shop</a>';
  window.scrollTo(0,0);
 });
-
+ 
 /* admin dashboard */
 var atab='items';
 var PAL={lagoon:'#2fa4bf','deep sea':'#25506e',sand:'#e8c872','sea shell':'#f1b5c2',navy:'#1d2b3a',sage:'#8aa38b',coral:'#f08a7e',cream:'#f5ecd7',white:'#ffffff',black:'#111111'};
@@ -878,7 +881,7 @@ function renderAdmin(){
   b.innerHTML='<a class="back" href="#admin">&larr; back to items</a><p class="eyebrow">admin</p><h1 class="ptitle">'+(p?'edit item':'add new item')+'</h1>'+itemForm(p);return;
  }
  var h='<p class="eyebrow">admin</p><h1 class="ptitle">hello, '+esc(admin())+'</h1><div class="cta" style="justify-content:flex-start"><a class="btn ghost" href="#home">view store</a><button class="btn ghost" id="alogout" type="button">log out</button></div>'
- +'<div class="tabs" style="margin-top:30px"><button class="tab" data-at="items" aria-pressed="'+(atab==='items')+'">items</button><button class="tab" data-at="orders" aria-pressed="'+(atab==='orders')+'">orders</button><button class="tab" data-at="inbox" aria-pressed="'+(atab==='inbox')+'">inbox</button></div>';
+ +'<div class="tabs" style="margin-top:30px"><button class="tab" data-at="items" aria-pressed="'+(atab==='items')+'">items</button><button class="tab" data-at="orders" aria-pressed="'+(atab==='orders')+'">orders</button><button class="tab" data-at="finance" aria-pressed="'+(atab==='finance')+'">finance</button><button class="tab" data-at="inbox" aria-pressed="'+(atab==='inbox')+'">inbox</button></div>';
  if(atab==='items'){
   h+='<div class="cta" style="justify-content:flex-start;margin-bottom:18px"><a class="btn" href="#admin-new">+ add new item</a></div>';
   PRODUCTS.forEach(function(p){
@@ -887,6 +890,8 @@ function renderAdmin(){
   if(!PRODUCTS.length)h+='<p class="noord">no items yet. add one above.</p>';
  }else if(atab==='orders'){
   h+='<div id="aorders"><p class="noord">loading...</p></div>';setTimeout(adminOrders,0);
+ }else if(atab==='finance'){
+  h+='<div id="afin"><p class="noord">loading...</p></div>';setTimeout(adminFinance,0);
  }else if(atab==='inbox'){
   h+='<div id="ainbox"><p class="noord">loading...</p></div>';setTimeout(adminInbox,0);
  }
@@ -905,6 +910,47 @@ async function adminOrders(){
   +'<div class="tt">'+money(o.total)+'</div>'
   +'<label>status <select data-a="ostat" data-oid="'+o.id+'">'+STATUSES.map(function(s){return '<option'+(s===o.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select></label></div>';
  }).join('');
+}
+var fmon='',finOrders=null;
+async function adminFinance(reload){
+ var box=$('#afin');if(!box)return;
+ if(!finOrders||reload!==false){
+  var all=[],from=0,r;
+  for(;;){
+   r=await sb.from('orders').select('created_at,items,total,status').order('created_at',{ascending:false}).range(from,from+999);
+   if(r.error){box.innerHTML='<p class="noord">could not load sales.</p>';return}
+   all=all.concat(r.data);if(r.data.length<1000)break;from+=1000;
+  }
+  finOrders=all.filter(function(o){return o.status!=='cancelled'});
+ }
+ var mk=function(d){d=new Date(d);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)};
+ var ml=function(k){var q=k.split('-');return new Date(+q[0],+q[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})};
+ var M={};
+ finOrders.forEach(function(o){
+  var k=mk(o.created_at),m=M[k]=M[k]||{o:0,u:0,rev:0,p:{}};
+  m.o++;m.rev+=(+o.total)||0;
+  (o.items||[]).forEach(function(i){m.u+=i.qty;var q=m.p[i.name]=m.p[i.name]||{u:0,rev:0};q.u+=i.qty;q.rev+=(+i.price||0)*i.qty});
+ });
+ var keys=Object.keys(M).sort().reverse();
+ if(!keys.length){box.innerHTML='<p class="noord">no sales yet. once orders come in, your monthly numbers show up here.</p>';return}
+ if(!fmon||!M[fmon])fmon=keys[0];
+ var m=M[fmon],list=PRODUCTS.map(function(p){var q=m.p[p.name]||{u:0,rev:0};return {n:p.name,u:q.u,rev:q.rev}});
+ Object.keys(m.p).forEach(function(n){if(!list.some(function(x){return x.n===n}))list.push({n:n,u:m.p[n].u,rev:m.p[n].rev})});
+ list.sort(function(a,b){return b.u-a.u||b.rev-a.rev});
+ var best=list[0],low=list[list.length-1];
+ var card=function(t,x){return '<div class="ord adm" style="margin:0"><small>'+t+'</small><h3 style="font-family:var(--serif);font-weight:400;font-size:1.6rem;margin:6px 0">'+(x&&x.u>0||t==='lowest selling'?esc(x.n):'none')+'</h3><div>'+(x?x.u:0)+' sold &middot; <b>'+money(x?x.rev:0)+'</b></div></div>'};
+ var h='<label style="display:inline-grid;gap:6px;margin-bottom:18px">month <select data-a="fmon">'+keys.map(function(k){return '<option value="'+k+'"'+(k===fmon?' selected':'')+'>'+ml(k)+'</option>'}).join('')+'</select></label>'
+ +'<div class="agrid" style="margin-bottom:18px">'
+ +'<div class="ord adm" style="margin:0"><small>sales this month</small><h3 style="font-family:var(--serif);font-weight:400;font-size:1.8rem;margin:6px 0">'+money(m.rev)+'</h3></div>'
+ +'<div class="ord adm" style="margin:0"><small>orders</small><h3 style="font-family:var(--serif);font-weight:400;font-size:1.8rem;margin:6px 0">'+m.o+'</h3></div>'
+ +'<div class="ord adm" style="margin:0"><small>items sold</small><h3 style="font-family:var(--serif);font-weight:400;font-size:1.8rem;margin:6px 0">'+m.u+'</h3></div></div>'
+ +'<div class="agrid" style="margin-bottom:24px">'+card('best selling',best)+card('lowest selling',low)+'</div>'
+ +'<h2 class="section-title" style="font-size:1.6rem">all products, '+ml(fmon)+'</h2><div class="ord">'
+ +list.map(function(x,i){return '<div class="corow"><span>'+(i+1)+'. '+esc(x.n)+'</span><span>'+x.u+' sold &middot; <b>'+money(x.rev)+'</b></span></div>'}).join('')+'</div>'
+ +'<h2 class="section-title" style="font-size:1.6rem;margin-top:28px">month by month</h2><div class="ord">'
+ +keys.map(function(k){return '<div class="corow"><span>'+ml(k)+'</span><span>'+M[k].o+' orders &middot; '+M[k].u+' items &middot; <b>'+money(M[k].rev)+'</b></span></div>'}).join('')+'</div>'
+ +'<p style="color:var(--muted);font-size:.85rem">cancelled orders are not counted. sales are the order totals after any discount.</p>';
+ box.innerHTML=h;
 }
 async function adminInbox(){
  var box=$('#ainbox');if(!box)return;
@@ -970,11 +1016,12 @@ $('#adminbox').addEventListener('click',async function(e){
  }else if(a==='del'){
   var row=b.closest('[data-id]');
   if(sure(b)){var xr=await sb.from('products').delete().eq('id',row.dataset.id);if(xr.error){toast('could not remove it');return}PRODUCTS=PRODUCTS.filter(function(x){return x.id!=row.dataset.id});refresh();renderAdmin();toast('item removed')}
-
+ 
  }
 });
-
+ 
 $('#adminbox').addEventListener('change',function(e){
+ if(e.target.dataset&&e.target.dataset.a==='fmon'){fmon=e.target.value;adminFinance(false);return}
  if(e.target.dataset&&e.target.dataset.a==='ostat'){sb.from('orders').update({status:e.target.value}).eq('id',e.target.dataset.oid).then(function(x){toast(x.error?'could not update status':'status updated')});return}
  if(e.target.id!=='afile')return;
  var k=e.target.dataset.k,fs=[].slice.call(e.target.files);e.target.value='';
@@ -1054,7 +1101,7 @@ function route(){
  if(t)t.scrollIntoView();else window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
-
+ 
 /* realistic ocean background (WebGL) */
 function initOcean(){
  var cv=$('#ocean');if(!cv)return;
@@ -1065,20 +1112,20 @@ precision highp float;
 precision mediump float;
 #endif
 uniform vec2 uRes;uniform float uT;uniform float uDark;uniform vec2 uM;
-
+ 
 // scene globals (set in main)
 vec3 gS;      // sun / moon direction
 vec3 gSC;     // diffuse light colour of the sun
 vec3 gSP;     // specular colour of the sun
 vec3 gZen;vec3 gHor;vec3 gAmb;
 float gNight;float gRough;float gHn;
-
+ 
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<4;i++){v+=a*noise(p);p=m*p;a*=.5;}return v;}
 float fbm5(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){v+=a*noise(p);p=m*p;a*=.5;}return v;}
-
+ 
 /* ---------------------------------------------------------------- sky */
 vec3 skyBase(vec3 rd){
  float e=clamp(rd.y,0.,1.);
@@ -1115,7 +1162,7 @@ vec3 skyCol(vec3 rd,float t,bool detail){
  vec4 cl=cloudLayer(rd,t,detail);
  return mix(c,cl.rgb,cl.a);
 }
-
+ 
 /* ------------------------------------------------------------- waves  */
 // returns (height, dh/dX, dh/dZ); crest lines run roughly parallel to the beach
 vec3 waveField(vec2 p,float t,vec2 px,float shoal,float ph0){
@@ -1155,7 +1202,7 @@ vec3 waveField(vec2 p,float t,vec2 px,float shoal,float ph0){
  gHn=clamp(h/.30,0.,1.2);
  return vec3(h,g);
 }
-
+ 
 /* ------------------------------------------------------- sand / floor */
 float Hs(vec2 q){
  float w=noise(q*vec2(1.5,2.2))*9.+noise(q*vec2(3.4,4.6)+3.)*3.;
@@ -1183,11 +1230,11 @@ float caustic(vec2 p,float t){
  return pow(a*b,.55)*1.0+a*b*.8;
 }
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-
+ 
 void main(){
  float asp=uRes.x/uRes.y;vec2 uv=gl_FragCoord.xy/uRes.y;float t=uT;
  float yh=.70+uM.y*.025+.004*sin(t*.5);float cx=asp*.5;
-
+ 
  // ---- day / night palette (night = moonlit blue hour)
  gNight=uDark;
  gZen=mix(lin(vec3(.09,.42,.88)),lin(vec3(.05,.09,.20)),gNight);
@@ -1199,7 +1246,7 @@ void main(){
  vec3 lightH=gSC*.58+gAmb;
  vec3 rd=normalize(vec3(uv.x-cx,uv.y-yh,.909));
  vec3 col;
-
+ 
  if(uv.y>=yh){
   col=skyCol(rd,t,true);
   vec4 cl=cloudLayer(rd,t,false);
@@ -1214,7 +1261,7 @@ void main(){
   float adv=smoothstep(-.35,.6,cph);
   float Zs=2.15-.40*sw-.05*sin(X*.7+t*.3)-.08*(fbm(vec2(X*.3,t*.1))-.5)-.22*(fbm(vec2(Xn*.9+t*.04,t*.13))-.5);
   float d=(Z-Zs)*2.25;
-
+ 
   if(d>0.){
    /* ======================= open water ======================= */
    vec2 px=vec2(1.1*Z/uRes.y,Z*Z/uRes.y);
@@ -1228,12 +1275,12 @@ void main(){
    vec3 R=reflect(rd,N);R.y=abs(R.y);
    vec3 Rs=normalize(vec3(R.x,R.y+sqrt(gRough)*1.25+.010,R.z));
    vec3 refl=skyCol(Rs,t,false);
-
+ 
    // sun glitter lobe (resolved normals + unresolved roughness)
    float s2=.00045+2.2*gRough;
    float sd=max(dot(R,gS),0.);
    vec3 spec=gSP*exp(-(1.-sd)/s2)*min(.035/s2,32.)*F;
-
+ 
    // body colour: sand seen through water that absorbs red first
    float depth=min(.085*d*(1.+.02*d),9.);
    vec3 rf=refract(rd,N,.752);
@@ -1252,13 +1299,13 @@ void main(){
    float sss=smoothstep(.40,1.,hn)*(.20+.80*pow(max(dot(normalize(rd.xz),normalize(gS.xz)),0.),3.));
    body+=vec3(.05,.38,.34)*sss*.55*(1.-dk*.4)*lightH;
    body*=.62+.62*clamp(dot(N,normalize(vec3(-.25,.7,.65)))*.5+.5,0.,1.);
-
+ 
    col=body*(1.-F)+refl*F+spec;
-
+ 
    // faint offshore white caps
    float cap=smoothstep(.74,.97,hn)*smoothstep(.40,.72,fbm(p*vec2(1.3,2.2)+vec2(0.,t*.4)))*(1.-smoothstep(10.,55.,Z))*smoothstep(3.,9.,d);
    col=mix(col,vec3(.9,.93,.97)*lightH,clamp(cap*.55,0.,.7));
-
+ 
    /* ---- shore break: bore + lacy foam ---- */
    if(d<3.4){
     vec2 fpp=vec2(Xn*9.,Zn*12.);
@@ -1315,7 +1362,7 @@ void main(){
    vec3 Rw=reflect(rd,Ns);Rw.y=abs(Rw.y);
    vec3 skyW=skyCol(Rw,t,false);
    col=mix(col,skyW,smoothstep(-1.3,0.,wb)*(.04+fr2*.26)*(.7+.3*gr3));
-
+ 
    float rt=smoothstep(-.1,.8,-cph);
    float sdist=-d;
    vec2 fpp=vec2(Xn*9.,Zn*12.);
@@ -1335,7 +1382,7 @@ void main(){
   // aerial perspective: only the very far sea melts into the haze
   col=mix(col,gHor,smoothstep(120.,520.,Z)*.18);
  }
-
+ 
  // ---- grade
  vec2 vv=gl_FragCoord.xy/uRes-.5;
  col*=1.-.30*dot(vv,vv);
@@ -1407,7 +1454,7 @@ void main(){
  cv.addEventListener('webglcontextrestored',function(){if(build())start()});
  start();
 }
-
+ 
 initOcean();
 (async function(){
  await refreshUser();
@@ -1418,3 +1465,4 @@ initOcean();
 </script>
 </body>
 </html>
+ 
