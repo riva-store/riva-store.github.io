@@ -774,6 +774,12 @@ async function sendMsg(kind,name,email,topic,body){
 }
 function bestOf(){var b=PRODUCTS.filter(function(p){return p.best});return (b.length?b:PRODUCTS.slice(0,3)).slice(0,6)}
 
+/* admin: a real Supabase account that is listed in the admins table */
+function admin(){return isAdmin&&CU?CU.name:''}
+function openAdminLogin(){if(!sb){toast('admin is not set up yet');return}wantAdmin=true;openAuth('login')}
+$('#adminlink').addEventListener('click',function(e){e.preventDefault();if(isAdmin)location.hash='admin';else openAdminLogin()});
+
+/* checkout page */
 var coDone=false;
 function renderCheckout(){
  var b=$('#cobox');coDone=false;
