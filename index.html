@@ -547,11 +547,6 @@ var ORDER_KEY='';
 var SUPABASE_URL='https://qctxfkkrntcbqryckftt.supabase.co', SUPABASE_KEY='sb_publishable_zXaqXumQzC6hyM4tDQmJUw_a-EkNsfL';
 var sb=null;try{if(SUPABASE_URL&&SUPABASE_KEY&&window.supabase)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){sb=null}
 var CU=null,isAdmin=false,wantAdmin=false;
-var ADMIN_NAMES={
-  'tayem':'tayem.elrasol@gmail.com',
-  'karma':'karma.wael.atef.5904@gmail.com',
-  'malak':'malak.hussam.magdy.4223@gmail.com'
-};
 $('#cmail').textContent=CONTACT_EMAIL;$('#cmail').href='mailto:'+CONTACT_EMAIL;
 /* message in a bottle */
 function bottleSend(d,done){
@@ -646,6 +641,8 @@ document.addEventListener('click',function(e){
 
 /* accounts: Supabase auth */
 function me(){return CU}
+/* admin usernames map to real Supabase accounts: tayem -> support.riva+tayem@gmail.com */
+function adminEmail(u){u=String(u).trim().toLowerCase();if(u.indexOf('@')>-1)return u;var a=CONTACT_EMAIL.split('@');return a[0]+'+'+u.replace(/[^a-z0-9._-]/g,'')+'@'+a[1]}
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 async function refreshUser(){
  CU=null;isAdmin=false;
@@ -671,10 +668,8 @@ async function signUp(name,email,pw){
 }
 async function logIn(email,pw){
  if(!sb)return 'accounts are not set up yet.';
- var id=email.trim().toLowerCase();
- if(wantAdmin&&ADMIN_NAMES[id])id=ADMIN_NAMES[id];
- var r=await sb.auth.signInWithPassword({email:id,password:pw});
- if(r.error)return wantAdmin?'incorrect name or password.':'incorrect email or password.';
+ var r=await sb.auth.signInWithPassword({email:email.trim().toLowerCase(),password:pw});
+ if(r.error)return 'incorrect email or password.';
  await refreshUser();return null;
 }
 async function logOut(){try{if(sb)await sb.auth.signOut()}catch(e){}CU=null;isAdmin=false}
@@ -686,7 +681,7 @@ function openAuth(mode){
  +'<div class="atabs"><button class="tab" type="button" data-m="login">log in</button><button class="tab" type="button" data-m="signup">create account</button></div>'
  +'<form id="aform" novalidate><h2 id="atitle"></h2>'
  +'<label id="lname">name<input name="name" autocomplete="name"></label>'
- +'<label>email<input name="email" type="email" autocomplete="email"></label>'
+ +'<label id="lemail">email<input name="email" type="email" autocomplete="email"></label>'
  +'<label>password<input name="password" type="password"></label>'
  +'<div class="aerr" id="aerr" role="alert"></div><button class="btn" type="submit" id="asub"></button><p class="aswap" id="aswap"></p></form></div>';
  document.body.appendChild(w);
@@ -696,10 +691,8 @@ function openAuth(mode){
   w.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-pressed',t.dataset.m===m)});
   $('#atitle').textContent=m==='login'?(wantAdmin?'admin login':'welcome back'):'join riva';
   $('#lname').hidden=(m==='login');
-  var emLbl=form.email.closest('label');
-  emLbl.firstChild.textContent=(wantAdmin&&m==='login')?'name':'email';
-  form.email.type=(wantAdmin&&m==='login')?'text':'email';
-  form.email.autocomplete=(wantAdmin&&m==='login')?'username':'email';
+  form.email.type=wantAdmin?'text':'email';form.email.autocomplete=wantAdmin?'username':'email';
+  $('#lemail').firstChild.nodeValue=wantAdmin?'username':'email';
   form.password.autocomplete=m==='login'?'current-password':'new-password';
   $('#asub').textContent=m==='login'?'log in':'create my account';
   $('#aswap').innerHTML=m==='login'?'new here? <a href="#" data-m="signup">create an account</a>':'already have an account? <a href="#" data-m="login">log in</a>';
@@ -713,7 +706,8 @@ function openAuth(mode){
  form.addEventListener('submit',async function(e){
   e.preventDefault();
   var btn=$('#asub');btn.disabled=true;
-  var err=m==='login'?await logIn(form.email.value,form.password.value):await signUp(form.name.value,form.email.value,form.password.value);
+  var em=(wantAdmin&&m==='login')?adminEmail(form.email.value):form.email.value;
+  var err=m==='login'?await logIn(em,form.password.value):await signUp(form.name.value,form.email.value,form.password.value);
   btn.disabled=false;
   if(err){$('#aerr').textContent=err;return}
   if(wantAdmin&&!isAdmin){$('#aerr').textContent='this account is not on the admin list yet. add it in supabase (the admin step), then log in again.';return}
