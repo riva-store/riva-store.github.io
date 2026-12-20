@@ -687,15 +687,16 @@ function openAuth(mode){
  function setMode(x){
   m=x;
   w.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-pressed',t.dataset.m===m)});
-  $('#atitle').textContent=m==='login'?'welcome back':'join riva';
+  $('#atitle').textContent=m==='login'?(wantAdmin?'admin login':'welcome back'):'join riva';
   $('#lname').hidden=(m==='login');
   form.password.autocomplete=m==='login'?'current-password':'new-password';
   $('#asub').textContent=m==='login'?'log in':'create my account';
   $('#aswap').innerHTML=m==='login'?'new here? <a href="#" data-m="signup">create an account</a>':'already have an account? <a href="#" data-m="login">log in</a>';
   $('#aerr').textContent='';
+  w.querySelector('.atabs').style.display=wantAdmin?'none':'';$('#aswap').style.display=wantAdmin?'none':'';
  }
  w.addEventListener('click',function(e){
-  if(e.target===w||e.target.closest('.ax')){closeAuth();return}
+  if(e.target===w||e.target.closest('.ax')){wantAdmin=false;closeAuth();return}
   var t=e.target.closest('[data-m]');if(t){e.preventDefault();setMode(t.dataset.m);(m==='login'?form.email:form.name).focus()}
  });
  form.addEventListener('submit',async function(e){
@@ -704,8 +705,9 @@ function openAuth(mode){
   var err=m==='login'?await logIn(form.email.value,form.password.value):await signUp(form.name.value,form.email.value,form.password.value);
   btn.disabled=false;
   if(err){$('#aerr').textContent=err;return}
+  if(wantAdmin&&!isAdmin){$('#aerr').textContent='this account is not on the admin list yet. add it in supabase (the admin step), then log in again.';return}
+  if(wantAdmin){wantAdmin=false;closeAuth();updateAuthUI();toast('welcome, '+me().name.split(' ')[0]);if(location.hash==='#admin')route();else location.hash='admin';return}
   closeAuth();updateAuthUI();
-  if(wantAdmin){wantAdmin=false;if(isAdmin)location.hash='admin';else toast('this account is not an admin')}
   toast(m==='login'?'welcome back, '+me().name.split(' ')[0]:'account created. welcome, '+me().name.split(' ')[0]+'!');
   if(location.hash==='#account')route();
  });
@@ -720,7 +722,7 @@ function updateAuthUI(){
   if(f){if(!f.name.value)f.name.value=u.name;if(!f.email.value)f.email.value=u.email}
  }
 }
-$('#acct').addEventListener('click',function(){if(me())location.hash='account';else openAuth('login')});
+$('#acct').addEventListener('click',function(){wantAdmin=false;if(me())location.hash='account';else openAuth('login')});
 async function renderAccount(){
  var u=me(),box=$('#acctbox');if(!u||!box)return;
  var h='<p class="eyebrow">my account</p><h1 class="ptitle">hello, '+esc(u.name.split(' ')[0])+'</h1><p class="psub">'+esc(u.email)+'</p><button class="btn ghost" id="logout" type="button">log out</button>'
