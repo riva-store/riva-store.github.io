@@ -34,7 +34,7 @@ nav ul.open{display:flex}nav ul a{display:block;padding:14px 20px}}
 .hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 50% 42% at 50% 46%,color-mix(in srgb,var(--bg) 48%,transparent) 0,color-mix(in srgb,var(--bg) 22%,transparent) 55%,transparent 100%)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .hero .w{display:inline-block}
- 
+
 .bow{width:64px;margin:0 auto 14px;color:var(--accent)}
 .eyebrow{font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(3rem,10vw,7rem);line-height:.95;margin:14px 0 20px;letter-spacing:-2px}
@@ -304,7 +304,7 @@ img,svg{max-width:100%}
     <button class="burger" id="burger" aria-label="Menu">&#9776;</button>
   </div>
 </nav></div></header>
- 
+
 <main id="top">
 <div id="page-home" class="page">
 <section class="hero"><canvas class="ocean" id="ocean" aria-hidden="true"></canvas><div class="wrap">
@@ -314,8 +314,8 @@ img,svg{max-width:100%}
   <p class="sub pop">Bikinis, one pieces and trunks that move with you from the first dip to the last golden hour.</p>
   <div class="cta"><a class="btn pop" href="#women">shop women</a><a class="btn ghost pop" href="#men">shop men</a></div>
 </div></section>
- 
- 
+
+
 <section class="strip" aria-hidden="true"><div class="track" id="track"></div></section>
 <section class="cats"><div class="wrap"><div class="catgrid">
   <a class="cat" href="#women"><div class="cthumb" id="cat-w" style="background-color:#cfe8f0"></div><h3>for her</h3><span>bikinis and one pieces</span></a>
@@ -369,7 +369,7 @@ img,svg{max-width:100%}
 <div id="page-checkout" class="page" hidden><section class="shop"><div class="wrap" id="cobox"></div></section></div>
 <section class="pdp page" id="pdp" hidden></section>
 </main>
- 
+
 <footer>
   <div class="fwave" aria-hidden="true"></div>
   <div class="wrap">
@@ -382,7 +382,7 @@ img,svg{max-width:100%}
     <div class="fine"><span>&copy; 2026 riva</span><span>made with love by the sea</span></div>
   </div>
 </footer>
- 
+
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="drawer" aria-label="Shopping bag">
   <div class="dh"><h2>your bag</h2><button class="x" id="close" aria-label="Close">&times;</button></div>
@@ -390,7 +390,7 @@ img,svg{max-width:100%}
   <div class="df"><div class="tot"><span>subtotal</span><span id="total">EGP 0</span></div><button class="btn" id="checkout" disabled>checkout</button></div>
 </aside>
 <div class="toast" id="toast" role="status"></div>
- 
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
 (function(){
@@ -447,7 +447,7 @@ try{cart=JSON.parse(localStorage.getItem('nm_cart')||'[]')}catch(e){cart=[]}
 function save(){try{localStorage.setItem('nm_cart',JSON.stringify(cart))}catch(e){}}
 var toastT;
 function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},1800)}
- 
+
 /* render products */
 var state={};
 function grp(p){return p.type==='trunks'?'men':'women'}
@@ -495,7 +495,7 @@ function renderAll(){
  renderInto('#cards-home',bestOf());
  $('#cat-w').innerHTML=ph('images/women.jpg','','bikini','#2fa4bf','Women\'s swimwear',prev('women'));$('#cat-m').innerHTML=ph('images/men.jpg','','trunks','#25506e','Men\'s swimwear',prev('men'));
 }
- 
+
 /* cart */
 function addToCart(p,ci,size,q){
  var col=p.colors[ci],key=p.id+'|'+col[0]+'|'+size;
@@ -538,7 +538,7 @@ $('#items').addEventListener('click',function(e){
  var a=e.target.closest('[data-auth]');if(a){openCart(false);openAuth(a.dataset.auth)}
  if(e.target.closest('#vo'))openCart(false);
 });
- 
+
 /* contact */
 var CONTACT_EMAIL='support.riva@gmail.com';
 /* OPTIONAL EMAIL ALERTS: paste a free Web3Forms access key (web3forms.com) to also get each order and message by email. */
@@ -608,7 +608,7 @@ $('#cform').addEventListener('submit',function(e){
   if(!sentOk)location.href=url;
  });
 });
- 
+
 /* page transitions: mustache for him, lipstick for her */
 var TX={
  men:{color:'#12324a',svg:'<svg viewBox="0 0 200 100" aria-hidden="true"><path d="M100 38C88 26 70 24 54 30C40 35 30 32 20 22C16 36 22 56 40 62C52 66 62 60 72 54C84 50 94 54 100 62C106 54 116 50 128 54C138 60 148 66 160 62C178 56 184 36 180 22C170 32 160 35 146 30C130 24 112 26 100 38Z" fill="#12324a" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M60 38C74 34 88 38 96 46M140 38C126 34 112 38 104 46" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/></svg>'},
@@ -638,7 +638,7 @@ document.addEventListener('click',function(e){
  e.preventDefault();
  goWith(a.getAttribute('href')==='#men'?'men':'women',a.getAttribute('href'));
 });
- 
+
 /* accounts: Supabase auth */
 function me(){return CU}
 /* admin usernames map to real Supabase accounts: tayem -> support.riva+tayem@gmail.com */
@@ -744,7 +744,7 @@ async function renderAccount(){
 $('#acctbox').addEventListener('click',function(e){
  if(e.target.closest('#logout')){logOut().then(function(){updateAuthUI();toast('you have been logged out');location.hash='home';route()})}
 });
- 
+
 /* misc */
 $('#burger').addEventListener('click',function(){$('#menu').classList.toggle('open')});
 $('#form').addEventListener('submit',function(e){
@@ -752,7 +752,7 @@ $('#form').addEventListener('submit',function(e){
 });
 document.querySelectorAll('.soon').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();toast('coming soon')})});
 document.querySelectorAll('#menu a').forEach(function(a){a.addEventListener('click',function(){$('#menu').classList.remove('open')})});
- 
+
 /* product pages */
 var INFO={
 1:['A mix-and-match bikini set with a flattering triangle top and a medium-coverage bottom. Soft, stretchy and quick to dry.',['Top and bottom sold as a set','Four-way stretch recycled fabric','UPF 50 sun protection','Removable padding']],
@@ -780,16 +780,32 @@ async function sendMsg(kind,name,email,topic,body){
  }catch(e){return false}
 }
 function bestOf(){var b=PRODUCTS.filter(function(p){return p.best});return (b.length?b:PRODUCTS.slice(0,3)).slice(0,6)}
- 
+
 /* admin: a real Supabase account that is listed in the admins table */
 function admin(){return isAdmin&&CU?CU.name:''}
 function openAdminLogin(){if(!sb){toast('admin is not set up yet');return}wantAdmin=true;openAuth('login')}
 $('#adminlink').addEventListener('click',function(e){e.preventDefault();if(isAdmin)location.hash='admin';else openAdminLogin()});
- 
+
 /* checkout page */
-var coDone=false;
+var coDone=false,co={p:null,t:'',m:''};
+var ZONES=[
+ ['Cairo & Giza',85,['Cairo','Giza']],
+ ['Delta & Canal',99,['Alexandria','Qalyubia','Beheira','Kafr El Sheikh','Gharbia','Menoufia','Dakahlia','Sharqia','Damietta','Port Said','Ismailia','Suez']],
+ ['Upper Egypt & far regions',109,['Fayoum','Beni Suef','Minya','Assiut','Sohag','Qena','Luxor','Aswan','New Valley','Red Sea','Matrouh','North Sinai','South Sinai']]
+];
+function shipFee(c){for(var i=0;i<ZONES.length;i++)if(ZONES[i][2].indexOf(c)>-1)return ZONES[i][1];return null}
+function discOf(sub){var c=co.p;if(!c)return 0;return Math.min(sub,c.type==='percent'?Math.round(sub*c.value/100):c.value)}
+async function applyPromo(){
+ var inp=$('#pcode');if(!inp)return;var code=inp.value.trim().toUpperCase();co.t=code;
+ if(!code){co.p=null;co.m='';updateCo();return}
+ var r;try{r=await sb.rpc('check_promo',{p_code:code})}catch(x){r={error:x}}
+ if(r.error){co.p=null;co.m='could not check the code. try again.'}
+ else if(!r.data){co.p=null;co.m='that code is not valid.'}
+ else{co.p=r.data;co.m='code applied.'}
+ updateCo();
+}
 function renderCheckout(){
- var b=$('#cobox');coDone=false;
+ var b=$('#cobox');coDone=false;co={p:null,t:'',m:''};
  if(!cart.length){b.innerHTML='<p class="eyebrow">checkout</p><h1 class="ptitle">your bag is empty</h1><p class="psub">add something salty first.</p><div class="cta" style="justify-content:flex-start"><a class="btn" href="#women">shop women</a><a class="btn ghost" href="#men">shop men</a></div>';return}
  var u=me()||{name:'',email:''};
  b.innerHTML='<p class="eyebrow">checkout</p><h1 class="ptitle">almost there</h1><div class="cogrid"><form class="cform" id="coform"><h2>delivery details</h2>'
@@ -797,7 +813,7 @@ function renderCheckout(){
  +'<label>email<input name="email" type="email" required autocomplete="email" value="'+esc(u.email)+'"></label>'
  +'<label>phone<input name="phone" type="tel" required autocomplete="tel"></label>'
  +'<label>address<input name="address" required autocomplete="street-address"></label>'
- +'<label>city<input name="city" required autocomplete="address-level2"></label></form>'
+ +'<label>city<select name="city" required><option value="">choose your city</option>'+ZONES.map(function(z){return '<optgroup label="'+z[0]+' - EGP '+z[1]+' delivery">'+z[2].map(function(c){return '<option>'+c+'</option>'}).join('')+'</optgroup>'}).join('')+'</select></label></form>'
  +'<div class="cosum" id="cosum"></div></div>';
  updateCo();
 }
@@ -805,44 +821,56 @@ function cartSub(){return cart.reduce(function(t,i){var p=PRODUCTS.filter(functi
 function updateCo(){
  if(coDone)return;
  var s=$('#cosum');if(!cart.length){if(s)renderCheckout();return}if(!s)return;
- var h='<h2 style="font-family:var(--serif);font-weight:400;font-size:1.5rem;margin-bottom:10px">your order</h2>',sub=cartSub();
+ var cf=document.querySelector('#coform [name=city]'),fee=shipFee(cf?cf.value:''),sub=cartSub(),dc=discOf(sub);
+ var h='<h2 style="font-family:var(--serif);font-weight:400;font-size:1.5rem;margin-bottom:10px">your order</h2>';
  cart.forEach(function(i){var p=PRODUCTS.filter(function(x){return x.id===i.id})[0];h+='<div class="corow"><span>'+i.qty+' x '+esc(p.name)+' <small style="color:var(--muted)">('+esc(i.color)+', '+esc(i.size)+')</small></span><b>'+money(p.price*i.qty)+'</b></div>'});
  h+=''
  +'<div class="corow"><span>subtotal</span><b>'+money(sub)+'</b></div>'
- +'<div class="tot" style="margin-top:12px"><span>total</span><span>'+money(sub)+'</span></div>'
+ +'<div class="promo" style="margin-top:12px"><input id="pcode" placeholder="promo code" autocomplete="off" value="'+esc(co.t)+'"><button class="btn ghost" type="button" data-a="papply" style="padding:9px 16px;cursor:pointer">apply</button></div><div class="pmsg">'+esc(co.m)+'</div>'
+ +(dc?'<div class="corow" style="color:var(--accent)"><span>discount ('+esc(co.p.code)+')</span><b>-'+money(dc)+'</b></div>':'')
+ +'<div class="corow"><span>delivery</span><b>'+(fee===null?'choose your city':money(fee))+'</b></div>'
+ +'<div class="tot" style="margin-top:12px"><span>total</span><span>'+money(sub-dc+(fee||0))+'</span></div>'
  +'<button class="btn" form="coform" type="submit" style="width:100%;margin-top:6px;cursor:pointer">place order</button><p style="color:var(--muted);font-size:.8rem;margin-top:10px">payment on delivery.</p>';
  s.innerHTML=h;
 }
 $('#cobox').addEventListener('click',function(e){
  var a=e.target.closest('[data-auth]');if(a)openAuth(a.dataset.auth);
+ if(e.target.closest('[data-a="papply"]'))applyPromo();
+});
+$('#cobox').addEventListener('change',function(e){if(e.target.name==='city')updateCo()});
+$('#cobox').addEventListener('keydown',function(e){if(e.target.id==='pcode'&&e.key==='Enter'){e.preventDefault();applyPromo()}});
+$('#cobox').addEventListener('input',function(e){
+ if(e.target.id!=='pcode')return;
+ var v=e.target.value.trim().toUpperCase();co.t=v;
+ if(co.p&&v!==co.p.code){co.p=null;co.m='press apply to use this code.';updateCo();var i=$('#pcode');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
 });
 $('#cobox').addEventListener('submit',async function(e){
  e.preventDefault();if(!cart.length)return;
  var form=e.target,btn=document.querySelector('button[form="coform"]');
  var d=new FormData(form);
  var ship={name:d.get('name'),email:d.get('email'),phone:d.get('phone'),address:d.get('address'),city:d.get('city')};
- var no,total,items;
+ var no,total,items,fee;
  if(btn){btn.disabled=true;btn.textContent='sending...'}
  if(sb){
   var r;
-  try{r=await sb.rpc('place_order',{p_items:cart.map(function(i){return {id:i.id,color:i.color,size:i.size,qty:i.qty}}),p_ship:ship})}catch(x){r={error:x}}
-  if(r.error||!r.data){if(btn){btn.disabled=false;btn.textContent='place order'}toast('could not place your order. please check your details and try again.');return}
-  no=r.data.no;total=r.data.total;items=r.data.items;
+  try{r=await sb.rpc('place_order',{p_items:cart.map(function(i){return {id:i.id,color:i.color,size:i.size,qty:i.qty}}),p_ship:ship,p_promo:co.p?co.p.code:''})}catch(x){r={error:x}}
+  if(r.error||!r.data){if(btn){btn.disabled=false;btn.textContent='place order'}var em=String((r.error&&r.error.message)||'');toast(/item unavailable/.test(em)?'an item in your bag is no longer available. please remove it and try again.':/bad city/.test(em)?'please choose your city from the list.':'could not place your order. please check your details and try again.');return}
+  no=r.data.no;total=r.data.total;items=r.data.items;fee=r.data.shipping||0;
  }else{
   if(btn){btn.disabled=false;btn.textContent='place order'}
   toast('ordering is not available yet. please try again soon.');return;
  }
  var txt='New riva order '+no+'\n\n'+items.map(function(i){return i.qty+' x '+i.name+' ('+i.color+', '+i.size+') - EGP '+(i.price*i.qty)}).join('\n')
-  +'\nTotal: '+money(total)+' (pay on delivery)\n\nName: '+ship.name+'\nPhone: '+ship.phone+'\nEmail: '+ship.email+'\nAddress: '+ship.address+', '+ship.city;
+  +'\nDelivery: '+money(fee)+'\nTotal: '+money(total)+' (pay on delivery)\n\nName: '+ship.name+'\nPhone: '+ship.phone+'\nEmail: '+ship.email+'\nAddress: '+ship.address+', '+ship.city;
  if(ORDER_KEY)fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:ORDER_KEY,subject:'riva order '+no,from_name:'riva store',replyto:ship.email,message:txt})}).catch(function(){});
  var u=me(),note;
  if(u)note='saved to your account. <a href="#account" style="color:var(--accent);font-weight:700;text-decoration:underline">view your orders</a>';
  else note='log in next time to keep your orders in your account.<br><button class="btn" data-auth="login" type="button" style="margin-top:12px">log in or sign up</button>';
  cart=[];save();coDone=true;drawCart();
- $('#cobox').innerHTML='<p class="eyebrow">order placed</p><h1 class="ptitle">thank you!</h1><p class="psub">order '+esc(no)+', total '+money(total)+'. pay on delivery.</p><p class="psub">'+'we got your order and will contact you on '+esc(ship.phone)+' to confirm.'+'</p><p class="psub">'+note+'</p><a class="btn" href="#home" style="margin-top:10px">back to the shop</a>';
+ $('#cobox').innerHTML='<p class="eyebrow">order placed</p><h1 class="ptitle">thank you!</h1><p class="psub">order '+esc(no)+', total '+money(total)+' (includes delivery '+money(fee)+'). pay on delivery.</p><p class="psub">'+'we got your order and will contact you on '+esc(ship.phone)+' to confirm.'+'</p><p class="psub">'+note+'</p><a class="btn" href="#home" style="margin-top:10px">back to the shop</a>';
  window.scrollTo(0,0);
 });
- 
+
 /* admin dashboard */
 var atab='items';
 var PAL={lagoon:'#2fa4bf','deep sea':'#25506e',sand:'#e8c872','sea shell':'#f1b5c2',navy:'#1d2b3a',sage:'#8aa38b',coral:'#f08a7e',cream:'#f5ecd7',white:'#ffffff',black:'#111111'};
@@ -878,7 +906,7 @@ function renderAdmin(){
   b.innerHTML='<a class="back" href="#admin">&larr; back to items</a><p class="eyebrow">admin</p><h1 class="ptitle">'+(p?'edit item':'add new item')+'</h1>'+itemForm(p);return;
  }
  var h='<p class="eyebrow">admin</p><h1 class="ptitle">hello, '+esc(admin())+'</h1><div class="cta" style="justify-content:flex-start"><a class="btn ghost" href="#home">view store</a><button class="btn ghost" id="alogout" type="button">log out</button></div>'
- +'<div class="tabs" style="margin-top:30px"><button class="tab" data-at="items" aria-pressed="'+(atab==='items')+'">items</button><button class="tab" data-at="orders" aria-pressed="'+(atab==='orders')+'">orders</button><button class="tab" data-at="finance" aria-pressed="'+(atab==='finance')+'">finance</button><button class="tab" data-at="inbox" aria-pressed="'+(atab==='inbox')+'">inbox</button></div>';
+ +'<div class="tabs" style="margin-top:30px"><button class="tab" data-at="items" aria-pressed="'+(atab==='items')+'">items</button><button class="tab" data-at="orders" aria-pressed="'+(atab==='orders')+'">orders</button><button class="tab" data-at="promos" aria-pressed="'+(atab==='promos')+'">promo codes</button><button class="tab" data-at="finance" aria-pressed="'+(atab==='finance')+'">finance</button><button class="tab" data-at="inbox" aria-pressed="'+(atab==='inbox')+'">inbox</button></div>';
  if(atab==='items'){
   h+='<div class="cta" style="justify-content:flex-start;margin-bottom:18px"><a class="btn" href="#admin-new">+ add new item</a></div>';
   PRODUCTS.forEach(function(p){
@@ -887,6 +915,8 @@ function renderAdmin(){
   if(!PRODUCTS.length)h+='<p class="noord">no items yet. add one above.</p>';
  }else if(atab==='orders'){
   h+='<div id="aorders"><p class="noord">loading...</p></div>';setTimeout(adminOrders,0);
+ }else if(atab==='promos'){
+  h+='<div id="apromo"><p class="noord">loading...</p></div>';setTimeout(adminPromos,0);
  }else if(atab==='finance'){
   h+='<div id="afin"><p class="noord">loading...</p></div>';setTimeout(adminFinance,0);
  }else if(atab==='inbox'){
@@ -904,9 +934,22 @@ async function adminOrders(){
   return '<div class="ord"><header><span>order '+esc(o.no)+'</span><small>'+new Date(o.created_at).toLocaleString('en-GB')+'</small></header>'
   +'<p>'+esc(o.name)+' &middot; '+esc(o.phone)+(o.email?' &middot; '+esc(o.email):'')+'<br>'+esc(o.address)+', '+esc(o.city)+'</p>'
   +'<ul style="padding:0">'+o.items.map(function(i){return '<li>'+i.qty+' x '+esc(i.name)+' ('+esc(i.color)+', '+esc(i.size)+')</li>'}).join('')+'</ul>'
-  +'<div class="tt">'+money(o.total)+'</div>'
+  +'<div class="tt">'+(o.discount?'discount -'+money(o.discount)+(o.promo?' ('+esc(o.promo)+')':'')+' &middot; ':'')+'delivery '+money(o.shipping||0)+' &middot; total '+money(o.total)+'</div>'
   +'<label>status <select data-a="ostat" data-oid="'+o.id+'">'+STATUSES.map(function(s){return '<option'+(s===o.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select></label></div>';
  }).join('');
+}
+async function adminPromos(){
+ var box=$('#apromo');if(!box)return;
+ var r=await sb.from('promos').select('*').order('code');
+ if(r.error){box.innerHTML='<p class="noord">could not load promo codes.</p>';return}
+ var h='<div class="ord adm"><div class="agrid">'
+ +'<label>code<input id="pc-code" placeholder="e.g. SUMMER10" autocapitalize="characters" autocomplete="off"></label>'
+ +'<label>type<select id="pc-type"><option value="percent">percent off (%)</option><option value="fixed">fixed amount off (EGP)</option></select></label>'
+ +'<label>value<input id="pc-val" type="number" min="1" placeholder="10"></label></div>'
+ +'<div class="arow"><button class="btn" data-a="padd" type="button">add promo code</button></div></div>';
+ h+=r.data.map(function(x){return '<div class="prow'+(x.active?'':' off')+'" data-code="'+esc(x.code)+'"><span><b>'+esc(x.code)+'</b> &middot; '+(x.type==='percent'?x.value+'% off':money(x.value)+' off')+' &middot; '+(x.active?'active':'turned off')+'</span><span class="arow" style="margin:0"><button class="btn ghost" data-a="ptog" type="button">'+(x.active?'turn off':'turn on')+'</button><button class="btn ghost" data-a="pdel" type="button">remove</button></span></div>'}).join('');
+ if(!r.data.length)h+='<p class="noord" style="margin-top:14px">no promo codes yet. add one above.</p>';
+ box.innerHTML=h;
 }
 var fmon='',finOrders=null;
 async function adminFinance(reload){
@@ -914,7 +957,7 @@ async function adminFinance(reload){
  if(!finOrders||reload!==false){
   var all=[],from=0,r;
   for(;;){
-   r=await sb.from('orders').select('created_at,items,total,status').order('created_at',{ascending:false}).range(from,from+999);
+   r=await sb.from('orders').select('created_at,items,total,shipping,status').order('created_at',{ascending:false}).range(from,from+999);
    if(r.error){box.innerHTML='<p class="noord">could not load sales.</p>';return}
    all=all.concat(r.data);if(r.data.length<1000)break;from+=1000;
   }
@@ -925,7 +968,7 @@ async function adminFinance(reload){
  var M={};
  finOrders.forEach(function(o){
   var k=mk(o.created_at),m=M[k]=M[k]||{o:0,u:0,rev:0,p:{}};
-  m.o++;m.rev+=(+o.total)||0;
+  m.o++;m.rev+=(+o.total||0)-(+o.shipping||0);
   (o.items||[]).forEach(function(i){m.u+=i.qty;var q=m.p[i.name]=m.p[i.name]||{u:0,rev:0};q.u+=i.qty;q.rev+=(+i.price||0)*i.qty});
  });
  var keys=Object.keys(M).sort().reverse();
@@ -946,7 +989,7 @@ async function adminFinance(reload){
  +list.map(function(x,i){return '<div class="corow"><span>'+(i+1)+'. '+esc(x.n)+'</span><span>'+x.u+' sold &middot; <b>'+money(x.rev)+'</b></span></div>'}).join('')+'</div>'
  +'<h2 class="section-title" style="font-size:1.6rem;margin-top:28px">month by month</h2><div class="ord">'
  +keys.map(function(k){return '<div class="corow"><span>'+ml(k)+'</span><span>'+M[k].o+' orders &middot; '+M[k].u+' items &middot; <b>'+money(M[k].rev)+'</b></span></div>'}).join('')+'</div>'
- +'<p style="color:var(--muted);font-size:.85rem">cancelled orders are not counted. sales are the order totals after any discount.</p>';
+ +'<p style="color:var(--muted);font-size:.85rem">cancelled orders are not counted. sales are after discounts and do not include delivery fees.</p>';
  box.innerHTML=h;
 }
 async function adminInbox(){
@@ -1010,13 +1053,27 @@ $('#adminbox').addEventListener('click',async function(e){
   if(ex)Object.assign(ex,r);else{r.id=dr.data.id;PRODUCTS.push(r)}
   state={};renderAll();drawCart();
   toast(r.name+(ex?' saved':' added'));location.hash='admin';
+ }else if(a==='padd'){
+  var pcode=cl($('#pc-code').value.trim().toUpperCase()),pty=$('#pc-type').value,pval=Math.round(+$('#pc-val').value);
+  if(!/^[A-Z0-9_-]{3,20}$/.test(pcode)){toast('code: 3 to 20 letters or numbers, no spaces');return}
+  if(!(pval>0)||(pty==='percent'&&pval>100)){toast(pty==='percent'?'percent must be between 1 and 100':'enter an amount above 0');return}
+  b.disabled=true;var pr=await sb.from('promos').insert({code:pcode,type:pty,value:pval,active:true});b.disabled=false;
+  if(pr.error){toast(/duplicate|unique/i.test(pr.error.message)?'that code already exists':'could not add the code');return}
+  toast(pcode+' added');adminPromos();
+ }else if(a==='ptog'){
+  var pc=b.closest('[data-code]'),on=pc.classList.contains('off');
+  var tr=await sb.from('promos').update({active:on}).eq('code',pc.dataset.code);
+  if(tr.error){toast('could not update the code');return}adminPromos();
+ }else if(a==='pdel'){
+  var pd=b.closest('[data-code]');
+  if(sure(b)){var pdr=await sb.from('promos').delete().eq('code',pd.dataset.code);if(pdr.error){toast('could not remove the code');return}toast('code removed');adminPromos()}
  }else if(a==='del'){
   var row=b.closest('[data-id]');
   if(sure(b)){var xr=await sb.from('products').delete().eq('id',row.dataset.id);if(xr.error){toast('could not remove it');return}PRODUCTS=PRODUCTS.filter(function(x){return x.id!=row.dataset.id});refresh();renderAdmin();toast('item removed')}
- 
+
  }
 });
- 
+
 $('#adminbox').addEventListener('change',function(e){
  if(e.target.dataset&&e.target.dataset.a==='fmon'){fmon=e.target.value;adminFinance(false);return}
  if(e.target.dataset&&e.target.dataset.a==='ostat'){sb.from('orders').update({status:e.target.value}).eq('id',e.target.dataset.oid).then(function(x){toast(x.error?'could not update status':'status updated')});return}
@@ -1098,7 +1155,7 @@ function route(){
  if(t)t.scrollIntoView();else window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
- 
+
 /* realistic ocean background (WebGL) */
 function initOcean(){
  var cv=$('#ocean');if(!cv)return;
@@ -1109,20 +1166,20 @@ precision highp float;
 precision mediump float;
 #endif
 uniform vec2 uRes;uniform float uT;uniform float uDark;uniform vec2 uM;
- 
+
 // scene globals (set in main)
 vec3 gS;      // sun / moon direction
 vec3 gSC;     // diffuse light colour of the sun
 vec3 gSP;     // specular colour of the sun
 vec3 gZen;vec3 gHor;vec3 gAmb;
 float gNight;float gRough;float gHn;
- 
+
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<4;i++){v+=a*noise(p);p=m*p;a*=.5;}return v;}
 float fbm5(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){v+=a*noise(p);p=m*p;a*=.5;}return v;}
- 
+
 /* ---------------------------------------------------------------- sky */
 vec3 skyBase(vec3 rd){
  float e=clamp(rd.y,0.,1.);
@@ -1159,7 +1216,7 @@ vec3 skyCol(vec3 rd,float t,bool detail){
  vec4 cl=cloudLayer(rd,t,detail);
  return mix(c,cl.rgb,cl.a);
 }
- 
+
 /* ------------------------------------------------------------- waves  */
 // returns (height, dh/dX, dh/dZ); crest lines run roughly parallel to the beach
 vec3 waveField(vec2 p,float t,vec2 px,float shoal,float ph0){
@@ -1199,7 +1256,7 @@ vec3 waveField(vec2 p,float t,vec2 px,float shoal,float ph0){
  gHn=clamp(h/.30,0.,1.2);
  return vec3(h,g);
 }
- 
+
 /* ------------------------------------------------------- sand / floor */
 float Hs(vec2 q){
  float w=noise(q*vec2(1.5,2.2))*9.+noise(q*vec2(3.4,4.6)+3.)*3.;
@@ -1227,11 +1284,11 @@ float caustic(vec2 p,float t){
  return pow(a*b,.55)*1.0+a*b*.8;
 }
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
- 
+
 void main(){
  float asp=uRes.x/uRes.y;vec2 uv=gl_FragCoord.xy/uRes.y;float t=uT;
  float yh=.70+uM.y*.025+.004*sin(t*.5);float cx=asp*.5;
- 
+
  // ---- day / night palette (night = moonlit blue hour)
  gNight=uDark;
  gZen=mix(lin(vec3(.09,.42,.88)),lin(vec3(.05,.09,.20)),gNight);
@@ -1243,7 +1300,7 @@ void main(){
  vec3 lightH=gSC*.58+gAmb;
  vec3 rd=normalize(vec3(uv.x-cx,uv.y-yh,.909));
  vec3 col;
- 
+
  if(uv.y>=yh){
   col=skyCol(rd,t,true);
   vec4 cl=cloudLayer(rd,t,false);
@@ -1258,7 +1315,7 @@ void main(){
   float adv=smoothstep(-.35,.6,cph);
   float Zs=2.15-.40*sw-.05*sin(X*.7+t*.3)-.08*(fbm(vec2(X*.3,t*.1))-.5)-.22*(fbm(vec2(Xn*.9+t*.04,t*.13))-.5);
   float d=(Z-Zs)*2.25;
- 
+
   if(d>0.){
    /* ======================= open water ======================= */
    vec2 px=vec2(1.1*Z/uRes.y,Z*Z/uRes.y);
@@ -1272,12 +1329,12 @@ void main(){
    vec3 R=reflect(rd,N);R.y=abs(R.y);
    vec3 Rs=normalize(vec3(R.x,R.y+sqrt(gRough)*1.25+.010,R.z));
    vec3 refl=skyCol(Rs,t,false);
- 
+
    // sun glitter lobe (resolved normals + unresolved roughness)
    float s2=.00045+2.2*gRough;
    float sd=max(dot(R,gS),0.);
    vec3 spec=gSP*exp(-(1.-sd)/s2)*min(.035/s2,32.)*F;
- 
+
    // body colour: sand seen through water that absorbs red first
    float depth=min(.085*d*(1.+.02*d),9.);
    vec3 rf=refract(rd,N,.752);
@@ -1296,13 +1353,13 @@ void main(){
    float sss=smoothstep(.40,1.,hn)*(.20+.80*pow(max(dot(normalize(rd.xz),normalize(gS.xz)),0.),3.));
    body+=vec3(.05,.38,.34)*sss*.55*(1.-dk*.4)*lightH;
    body*=.62+.62*clamp(dot(N,normalize(vec3(-.25,.7,.65)))*.5+.5,0.,1.);
- 
+
    col=body*(1.-F)+refl*F+spec;
- 
+
    // faint offshore white caps
    float cap=smoothstep(.74,.97,hn)*smoothstep(.40,.72,fbm(p*vec2(1.3,2.2)+vec2(0.,t*.4)))*(1.-smoothstep(10.,55.,Z))*smoothstep(3.,9.,d);
    col=mix(col,vec3(.9,.93,.97)*lightH,clamp(cap*.55,0.,.7));
- 
+
    /* ---- shore break: bore + lacy foam ---- */
    if(d<3.4){
     vec2 fpp=vec2(Xn*9.,Zn*12.);
@@ -1359,7 +1416,7 @@ void main(){
    vec3 Rw=reflect(rd,Ns);Rw.y=abs(Rw.y);
    vec3 skyW=skyCol(Rw,t,false);
    col=mix(col,skyW,smoothstep(-1.3,0.,wb)*(.04+fr2*.26)*(.7+.3*gr3));
- 
+
    float rt=smoothstep(-.1,.8,-cph);
    float sdist=-d;
    vec2 fpp=vec2(Xn*9.,Zn*12.);
@@ -1379,7 +1436,7 @@ void main(){
   // aerial perspective: only the very far sea melts into the haze
   col=mix(col,gHor,smoothstep(120.,520.,Z)*.18);
  }
- 
+
  // ---- grade
  vec2 vv=gl_FragCoord.xy/uRes-.5;
  col*=1.-.30*dot(vv,vv);
@@ -1451,7 +1508,7 @@ void main(){
  cv.addEventListener('webglcontextrestored',function(){if(build())start()});
  start();
 }
- 
+
 initOcean();
 (async function(){
  await refreshUser();
@@ -1462,4 +1519,3 @@ initOcean();
 </script>
 </body>
 </html>
- 
