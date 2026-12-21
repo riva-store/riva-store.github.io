@@ -367,6 +367,7 @@ img,svg{max-width:100%}
   <form class="cform" id="cform">
     <label>your name<input name="name" required autocomplete="name"></label>
     <label>your email<input name="email" type="email" required autocomplete="email"></label>
+    <label>your phone number<input name="phone" type="tel" required autocomplete="tel" maxlength="40" pattern="\+?[0-9 \-]{10,20}" title="enter your phone number, for example 01012345678"></label>
     <label>topic<select name="topic"><option>an order</option><option>sizing help</option><option>returns</option><option>wholesale or collab</option><option>something else</option></select></label>
     <label>message<textarea name="message" required></textarea></label>
     <button class="btn" type="submit">send message</button>
@@ -607,10 +608,10 @@ function bottleSend(d,done){
 $('#cform').addEventListener('submit',function(e){
  e.preventDefault();
  var f=e.target,d=new FormData(f),b=f.querySelector('button[type=submit]');
- var body='Name: '+d.get('name')+'\nEmail: '+d.get('email')+'\n\n'+d.get('message');
+ var body='Name: '+d.get('name')+'\nEmail: '+d.get('email')+'\nPhone: '+d.get('phone')+'\n\n'+d.get('message');
  var url='mailto:'+CONTACT_EMAIL+'?subject='+encodeURIComponent('Riva: '+d.get('topic'))+'&body='+encodeURIComponent(body);
  var name=d.get('name'),sentOk=false;
- sendMsg('contact',d.get('name'),d.get('email'),d.get('topic'),d.get('message')).then(function(ok){sentOk=ok});
+ sendMsg('contact',d.get('name'),d.get('email'),d.get('topic'),d.get('message'),d.get('phone')).then(function(ok){sentOk=ok});
  b.disabled=true;f.reset();
  bottleSend(d,function(){
   b.disabled=false;
@@ -803,11 +804,11 @@ async function loadStore(){
  try{var r=await sb.from('products').select('id,data').order('id');if(r.error)throw r.error;PRODUCTS=r.data.map(function(x){return Object.assign({},x.data,{id:x.id})})}
  catch(e){PRODUCTS=SEED_PRODUCTS.slice();toast('could not load the latest products')}
 }
-async function sendMsg(kind,name,email,topic,body){
+async function sendMsg(kind,name,email,topic,body,phone){
  if(!sb)return false;
  try{
-  var r=await sb.from('messages').insert({kind:kind,name:name||'',email:email||'',topic:topic||'',body:body||''});
-  if(ORDER_KEY&&kind==='contact')fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:ORDER_KEY,subject:'Riva message: '+topic,from_name:name,replyto:email,message:body})}).catch(function(){});
+  var r=await sb.from('messages').insert({kind:kind,name:name||'',email:email||'',topic:topic||'',body:body||'',phone:phone||''});
+  if(ORDER_KEY&&kind==='contact')fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:ORDER_KEY,subject:'Riva message: '+topic,from_name:name,replyto:email,message:'Phone: '+(phone||'')+'\n\n'+body})}).catch(function(){});
   return !r.error;
  }catch(e){return false}
 }
@@ -1125,7 +1126,7 @@ async function adminInbox(){
  if(!r.data.length){box.innerHTML='<p class="noord">no messages yet.</p>';return}
  box.innerHTML=r.data.map(function(m){
   return '<div class="ord"><header><span>'+esc(m.kind)+(m.topic&&m.kind==='contact'?' &middot; '+esc(m.topic):'')+'</span><small>'+new Date(m.created_at).toLocaleString('en-GB')+'</small></header>'
-  +'<p>'+esc(m.name||'')+' '+(m.email?'&lt;'+esc(m.email)+'&gt;':'')+'</p>'+(m.body?'<p style="white-space:pre-wrap">'+esc(m.body)+'</p>':'')+'</div>';
+  +'<p>'+esc(m.name||'')+' '+(m.email?'&lt;'+esc(m.email)+'&gt;':'')+'</p>'+(m.phone?'<p>phone: <a href="tel:'+esc(m.phone)+'">'+esc(m.phone)+'</a></p>':'')+(m.body?'<p style="white-space:pre-wrap">'+esc(m.body)+'</p>':'')+'</div>';
  }).join('');
 }
 var adImgs={};
