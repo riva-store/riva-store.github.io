@@ -842,14 +842,15 @@ function updateCo(){
  +(dc?'<div class="corow" style="color:var(--accent)"><span>discount ('+esc(co.p.code)+')</span><b>-'+money(dc)+'</b></div>':'')
  +'<div class="corow"><span>delivery</span><b>'+(fee===null?'choose your city':fee===0?'free':money(fee))+'</b></div>'
  +'<div class="tot" style="margin-top:12px"><span>total</span><span>'+money(sub-dc+(fee||0))+'</span></div>'
- +'<button class="btn" form="coform" type="submit" style="width:100%;margin-top:6px;cursor:pointer">place order</button><p style="color:var(--muted);font-size:.8rem;margin-top:10px">payment on delivery. free shipping over EGP 3,500. <a href="#shipping" style="text-decoration:underline">shipping policy</a> &middot; <a href="#returns" style="text-decoration:underline">return policy</a></p>';
+ +'<label style="display:flex;gap:10px;align-items:flex-start;margin:6px 0 10px;font-size:.88rem;cursor:pointer"><input type="checkbox" id="agree" form="coform" required'+(co.a?' checked':'')+' style="width:20px;height:20px;flex:none"><span>I have read and accept the <a href="#shipping" target="_blank" style="text-decoration:underline">shipping policy</a> and the <a href="#returns" target="_blank" style="text-decoration:underline">return &amp; exchange policy</a>.</span></label>'
+ +'<button class="btn" form="coform" type="submit" style="width:100%;margin-top:6px;cursor:pointer">place order</button><p style="color:var(--muted);font-size:.8rem;margin-top:10px">payment on delivery. free shipping over EGP 3,500.</p>';
  s.innerHTML=h;
 }
 $('#cobox').addEventListener('click',function(e){
  var a=e.target.closest('[data-auth]');if(a)openAuth(a.dataset.auth);
  if(e.target.closest('[data-a="papply"]'))applyPromo();
 });
-$('#cobox').addEventListener('change',function(e){if(e.target.name==='city')updateCo()});
+$('#cobox').addEventListener('change',function(e){if(e.target.id==='agree')co.a=e.target.checked;if(e.target.name==='city')updateCo()});
 $('#cobox').addEventListener('keydown',function(e){if(e.target.id==='pcode'&&e.key==='Enter'){e.preventDefault();applyPromo()}});
 $('#cobox').addEventListener('input',function(e){
  if(e.target.id!=='pcode')return;
