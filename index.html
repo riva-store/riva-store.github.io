@@ -250,6 +250,12 @@ button.btn{cursor:pointer;font-family:var(--sans)}
 .sheet td.num{text-align:right}.sheet tbody tr:nth-child(even) td{background:var(--bg)}.sheet td{background:var(--card)}
 .sheet .rn{position:sticky;left:0;width:44px;min-width:44px;text-align:center;color:var(--muted);z-index:1}.sheet th.rn{color:var(--bg);z-index:3}
 .sheet th:nth-child(2),.sheet td:nth-child(2):not([colspan]){position:sticky;left:44px;z-index:1}.sheet th:nth-child(2){z-index:3}
+.pay{border:0;padding:0;display:grid;gap:8px;min-width:0}.pay legend{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.cform .pay label{display:flex;align-items:center;gap:10px;padding:12px 14px;border:2px dashed var(--line);border-radius:6px;text-transform:none;letter-spacing:0;font-size:1rem;color:var(--ink);cursor:pointer}
+.cform .pay input{width:20px;height:20px;flex:none;padding:0}.cform .pay label.off{opacity:.5;cursor:not-allowed}
+.steps{display:flex;list-style:none;padding:0;margin:12px 0;gap:6px}.steps li{flex:1;text-align:center;font-size:.8rem;color:var(--muted);border-top:5px solid var(--line);padding-top:6px}
+.ord .steps li{font-size:.8rem}.steps li.done{border-color:var(--accent);color:var(--ink);font-weight:700}.cancelled{color:#d6455d;font-weight:700;margin:10px 0}
+#page-track .shop{padding:50px 0 80px}
 /* ---- photos ---- */
 .aph{display:flex;gap:10px;flex-wrap:wrap}
 .aim{position:relative;width:96px;height:120px;border-radius:8px;overflow:hidden;border:2px solid var(--line);background:var(--bg)}
@@ -373,6 +379,9 @@ img,svg{max-width:100%}
 <div id="page-checkout" class="page" hidden><section class="shop"><div class="wrap" id="cobox"></div></section></div>
 <div id="page-shipping" class="page" hidden><section class="shop"><div class="wrap policy"><p class="eyebrow">help</p><h1 class="ptitle">shipping policy</h1><h2>1. Order Processing Time</h2><p>All orders are processed within 1–2 business days (excluding Fridays, Saturdays, and official public holidays).</p><p>Orders placed after 3:00 PM will be processed the following business day.</p><p>During major sales, drops, or holidays, please allow an extra 1–2 business days for processing.</p><h2>2. Order Cancellations &amp; Amendments</h2><p>You may cancel or edit your order (such as changing your size, color, or shipping address) only before it is handed over to Bosta. Once your order has been dispatched, it can no longer be canceled or modified and will be subject to our standard return and failed-delivery rules.</p><h2>3. Shipping Rates &amp; Delivery Zones</h2><p>Shipping fees are calculated automatically at checkout based on your governorate. Enjoy FREE shipping on all orders over EGP 3,500.</p><div class="tbl"><table><tr><th>Region</th><th>Covered Governorates</th><th>Shipping Fee</th><th>Estimated Delivery Time*</th></tr><tr><td>Cairo &amp; Giza</td><td>Cairo, Giza</td><td>EGP 85</td><td>2–3 business days</td></tr><tr><td>Delta &amp; Canal</td><td>Alexandria, Qalyubia, Beheira, Kafr El Sheikh, Gharbia, Menoufia, Dakahlia, Sharqia, Damietta, Port Said, Ismailia, Suez</td><td>EGP 99</td><td>3–5 business days</td></tr><tr><td>Upper Egypt &amp; Far Regions</td><td>Fayoum, Beni Suef, Minya, Assiut, Sohag, Qena, Luxor, Aswan, New Valley, Red Sea, Matrouh, North Sinai, South Sinai</td><td>EGP 109</td><td>4–6 business days</td></tr></table></div><p>*Estimated delivery times begin once your order has been picked up by Bosta and do not include order processing time.</p><h2>4. Free Shipping Adjustment (Partial Returns)</h2><p>If your order qualified for free shipping (over EGP 3,500) and you choose to return part of your order—causing the total value of the items you keep to drop below EGP 3,500—the original standard shipping fee for your governorate will be deducted from your refund.</p><h2>5. Pre-Orders &amp; Custom Pieces</h2><p>Pre-order or made-to-order/custom pieces require a longer processing and production time than standard in-stock items. The estimated dispatch window will be noted on the product page. Because custom pieces are made specifically for your order, they may be subject to separate return and exchange conditions.</p><h2>6. Order Tracking</h2><p>Once your order is handed over to Bosta, you will receive an SMS or email containing your tracking number and a link to track your package in real time. Bosta will also contact you via phone or SMS on the day of delivery to confirm your availability.</p><h2>7. Incorrect Shipping Information</h2><p>Please carefully review your shipping address, governorate, and phone number before completing your order. Riva is not responsible for delayed, misrouted, or undelivered packages resulting from incorrect or incomplete information entered by the customer at checkout. If a package is returned to us due to an incorrect address or unreachable phone number, the customer will be responsible for any additional shipping fees required to resend the order.</p><h2>8. Package Inspection (Open on Delivery)</h2><p>You are welcome to open and inspect your items in the presence of the Bosta courier to ensure the size, color, and quality are correct before accepting the package. Please note that couriers cannot wait for you to try items on. If you choose not to accept the order upon inspection, the shipping fee will still apply.</p><h2>9. Damaged or Missing Items in Transit</h2><p>If your package arrives damaged, torn, wet, or missing any items, you must notify Riva within 14 days of the delivery date (preferably with clear photos or video of the package and items). After 14 days from delivery, you will no longer have the right to return or claim a refund/replacement for transit-related damage or missing items.</p><h2 id="sp-returns">10. Exchanges, Returns &amp; Hygiene Conditions</h2><p>In accordance with Egypt's Consumer Protection Law, customers generally have 14 days from the date of delivery to request an exchange or return for eligible items.</p><p>Hygiene &amp; Original Condition: To be eligible for a return or exchange, all items must be unworn, unwashed, and in their original condition, with all original tags and hygiene liners intact. Items returned without hygiene liners or showing signs of wear will not be accepted.</p><p>Size or Style Exchanges / Change of Mind: The customer is responsible for paying the shipping fees associated with returning and reshipping the item.</p><p>Defective or Incorrect Items: If you received a defective item or the wrong size/product due to our error, Riva will cover the shipping fees for the exchange or return.</p><h2>11. Manufacturing Defects (30-Day Rule)</h2><p>In accordance with Egypt's Consumer Protection Law, if an item has a hidden manufacturing defect or does not match its description, you have 30 days from the date of delivery to notify Riva and request a return or exchange.</p><h2>12. Courier Delays &amp; Force Majeure</h2><p>While we work closely with Bosta to meet estimated delivery windows, Riva is not responsible for shipping delays caused by circumstances outside our control, including severe weather, public holidays, traffic disruptions, or courier sorting hub backlogs.</p><h2>13. Failed Delivery Attempts</h2><p>Bosta will make up to 3 delivery attempts to reach you. If the courier cannot reach you after the final attempt, the package will be returned to us. Reshipping the order will require paying a new shipping fee.</p><p>Questions? <a href="mailto:shipping.riva@gmail.com">shipping.riva@gmail.com</a></p></div></section></div>
 <div id="page-returns" class="page" hidden><section class="shop"><div class="wrap policy"><p class="eyebrow">help</p><h1 class="ptitle">return &amp; exchange policy</h1><h2>1. Return &amp; Exchange Window (14-Day Rule)</h2><p>In accordance with Egypt's Consumer Protection Law, you have 14 days from the date of delivery to request a return or exchange for eligible items. Requests made after 14 days from delivery will not be accepted (except for manufacturing defects, outlined below).</p><h2>2. Hygiene &amp; Original Condition</h2><p>To be eligible for a return or exchange, all items must meet the following conditions:</p><ul><li>Unworn and unwashed, with no stains, scents, or signs of use.</li><li>Returned in their original condition and packaging.</li><li>All original tags must still be attached.</li><li>For swimwear and intimate apparel, hygiene liners must be completely intact and undamaged.</li></ul><p>Any item returned without its hygiene liner, missing tags, or showing signs of wear will not be accepted and will be sent back at the customer's expense.</p><h2>3. Manufacturing Defects (30-Day Rule)</h2><p>If an item has a hidden manufacturing defect or does not match its description on our website, you have 30 days from the date of delivery to notify Riva and request a return or exchange.</p><h2>4. Damaged or Missing Items in Transit</h2><p>If your package arrives damaged, torn, wet, or missing any items, you must notify Riva within 14 days of the delivery date (with clear photos or video of the package and items). After 14 days from delivery, you will no longer have the right to return or claim a refund or replacement for transit-related damage or missing items.</p><h2>5. Custom Pieces &amp; Pre-Orders</h2><p>Because custom, made-to-order, or pre-order pieces are produced specifically for your order, they are non-refundable and non-exchangeable for change of mind or size selection, unless they arrive defective or incorrect.</p><h2>6. Return &amp; Exchange Shipping Fees</h2><ul><li>Size/Style Exchanges or Change of Mind: The customer is responsible for paying the Bosta shipping fees required to return and reship the item (Cairo &amp; Giza: EGP 85 | Delta &amp; Canal: EGP 99 | Upper Egypt &amp; Far Regions: EGP 109).</li><li>Defective or Incorrect Items: If you received a defective item or the wrong size/product due to our error, Riva will cover all shipping fees for the return or exchange.</li><li>Refused on Delivery: You are allowed to inspect your order in the presence of the Bosta courier before accepting it (couriers cannot wait for you to try items on). If you choose to reject the order upon inspection, the standard shipping fee will still apply.</li></ul><h2>7. Free Shipping Adjustment (Partial Returns)</h2><p>If your original order qualified for free shipping (over EGP 3,500) and you choose to return part of the order—causing the total value of the items you keep to drop below EGP 3,500—the original standard shipping fee for your governorate will be deducted from your refund.</p><h2>8. Refunds</h2><p>Once we receive and inspect your returned item to confirm it meets the conditions above, your refund will be processed within 7 days. Refunds will be issued to your original payment method unless otherwise agreed. Original shipping fees are non-refundable (except in cases of defective or incorrect items).</p><h2>9. Order Cancellations</h2><p>You may cancel or modify your order only before it is handed over to Bosta. Once dispatched, it can no longer be canceled and must follow the return policy above.</p><p>To request a return or exchange, email <a href="mailto:shipping.riva@gmail.com">shipping.riva@gmail.com</a> with your order number.</p></div></section></div>
+<div id="page-track" class="page" hidden><section class="shop"><div class="wrap policy"><p class="eyebrow">help</p><h1 class="ptitle">track your order</h1>
+<form class="cform" id="tform"><label>order number<input name="no" required placeholder="RV-123456" autocapitalize="characters"></label><label>phone number used on the order<input name="phone" type="tel" required autocomplete="tel"></label><button class="btn" type="submit">show status</button></form>
+<div id="tresult" role="status" style="margin-top:24px"></div></div></section></div>
 <section class="pdp page" id="pdp" hidden></section>
 </main>
 
@@ -382,7 +391,7 @@ img,svg{max-width:100%}
     <div class="cols">
       <div><div class="logo">Riva.</div><p style="opacity:.7;margin-top:8px;max-width:240px">Swimwear for salty hair and slow afternoons.</p><a href="#admin" id="adminlink" class="fadm">admin login</a></div>
       <div><h4>shop</h4><ul><li><a href="#women">one pieces</a></li><li><a href="#men">men's trunks</a></li></ul></div>
-      <div><h4>help</h4><ul><li><a href="#contact">contact us</a></li><li><a href="#top" class="soon">size guide</a></li><li><a href="#shipping">shipping</a></li><li><a href="#returns">returns</a></li></ul></div>
+      <div><h4>help</h4><ul><li><a href="#contact">contact us</a></li><li><a href="#top" class="soon">size guide</a></li><li><a href="#track">track order</a></li><li><a href="#shipping">shipping</a></li><li><a href="#returns">returns</a></li></ul></div>
       <div><h4>follow</h4><ul><li><a href="#top" class="soon">instagram</a></li><li><a href="#top" class="soon">tiktok</a></li></ul></div>
     </div>
     <div class="fine"><span>&copy; 2026 Riva</span><span>made with love by the sea</span></div>
@@ -542,6 +551,8 @@ $('#items').addEventListener('click',function(e){
 var CONTACT_EMAIL='shipping.riva@gmail.com';
 /* OPTIONAL EMAIL ALERTS: paste a free Web3Forms access key (web3forms.com) to also get each order and message by email. */
 var ORDER_KEY='';
+/* PAYMOB: paste your Paymob payment link between the quotes to switch on visa payments. While it is empty, visa shows as "coming soon". */
+var PAYMOB_LINK='';
 /* SUPABASE: paste your Project URL and anon public key (Project Settings > API). These two are safe to be public. */
 var SUPABASE_URL='https://qctxfkkrntcbqryckftt.supabase.co', SUPABASE_KEY='sb_publishable_zXaqXumQzC6hyM4tDQmJUw_a-EkNsfL';
 var sb=null;try{if(SUPABASE_URL&&SUPABASE_KEY&&window.supabase)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){sb=null}
@@ -735,7 +746,7 @@ async function renderAccount(){
  var list=[];try{var r=await sb.from('orders').select('no,created_at,items,total,status').order('created_at',{ascending:false});list=r.data||[]}catch(e){}
  if(!list.length)h+='<p class="noord">no orders yet. when you check out while logged in, they appear here.</p>';
  list.forEach(function(o){
-  h+='<div class="ord"><header><span>order number: '+esc(o.no)+' &middot; '+esc(o.status||'new')+'</span><small>'+new Date(o.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+'</small></header><ul style="padding:0">'
+  h+='<div class="ord"><header><span>order number: '+esc(o.no)+'</span><small>'+new Date(o.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+'</small></header><div data-st="'+esc(o.no)+'" data-v="'+esc(o.status||'new')+'">'+statusHtml(o.status)+'</div><ul style="padding:0">'
   +o.items.map(function(i){return '<li>'+i.qty+' x '+esc(i.name)+' ('+esc(i.color)+', '+esc(i.size)+')</li>'}).join('')+'</ul><div class="tt">'+money(o.total)+'</div></div>';
  });
  box.innerHTML=h;
@@ -807,6 +818,43 @@ function admin(){return isAdmin&&CU?CU.name:''}
 function openAdminLogin(){if(!sb){toast('admin is not set up yet');return}wantAdmin=true;openAuth('login')}
 $('#adminlink').addEventListener('click',function(e){e.preventDefault();if(isAdmin)location.hash='admin';else openAdminLogin()});
 
+/* live order status */
+var last=null;try{last=JSON.parse(localStorage.getItem('riva_last')||'null')}catch(e){}
+function statusHtml(st){
+ st=st||'new';
+ if(st==='cancelled')return '<p class="cancelled">this order was cancelled.</p>';
+ var keys=['new','confirmed','shipped','delivered'],names=['received','confirmed','shipped','delivered'],at=Math.max(0,keys.indexOf(st));
+ return '<ol class="steps" aria-label="Order status: '+names[at]+'">'+names.map(function(n,i){return '<li'+(i<=at?' class="done"':'')+'>'+n+'</li>'}).join('')+'</ol>';
+}
+var tracked=null;
+async function refreshStatus(){
+ if(!sb||document.hidden)return;
+ try{
+  if(!$('#page-account').hidden&&me()){
+   var r=await sb.from('orders').select('no,status').eq('user_id',me().id);
+   (r.data||[]).forEach(function(o){var el=$('#acctbox [data-st="'+o.no+'"]'),h=statusHtml(o.status);if(el&&el.dataset.v!==o.status){el.innerHTML=h;el.dataset.v=o.status}});
+  }
+  var box=!$('#page-track').hidden?$('#tresult'):(!$('#page-checkout').hidden?$('#costatus'):null);
+  if(box&&tracked){
+   var t=tracked,x=await sb.rpc('track_order',{p_no:t.no,p_phone:t.phone});
+   if(t!==tracked||x.error)return;
+   var html=x.data?'<p><b>order '+esc(t.no.toUpperCase())+'</b></p>'+statusHtml(x.data)+'<p class="noord">this updates by itself.</p>':'<p class="noord">we could not find that order. check the order number and phone.</p>';
+   if(box.innerHTML!==html)box.innerHTML=html;
+  }
+ }catch(e){}
+}
+function openTrack(){
+ var f=$('#tform');$('#tresult').innerHTML='';tracked=null;
+ if(last){f.elements.no.value=last.no;f.elements.phone.value=last.phone;tracked=last;refreshStatus()}
+}
+$('#tform').addEventListener('submit',function(e){
+ e.preventDefault();var f=e.target;
+ tracked={no:f.elements.no.value.trim(),phone:f.elements.phone.value.trim()};
+ $('#tresult').textContent='checking...';refreshStatus();
+});
+setInterval(refreshStatus,10000);
+document.addEventListener('visibilitychange',refreshStatus);
+
 /* checkout page */
 var coDone=false,co={p:null,t:'',m:''};
 var ZONES=[
@@ -834,7 +882,9 @@ function renderCheckout(){
  +'<label>email<input name="email" type="email" required autocomplete="email" value="'+esc(u.email)+'"></label>'
  +'<label>phone<input name="phone" type="tel" required autocomplete="tel"></label>'
  +'<label>address<input name="address" required autocomplete="street-address"></label>'
- +'<label>city<select name="city" required><option value="">choose your city</option>'+ZONES.map(function(z){return '<optgroup label="'+z[0]+' - EGP '+z[1]+' delivery">'+z[2].map(function(c){return '<option>'+c+'</option>'}).join('')+'</optgroup>'}).join('')+'</select></label></form>'
+ +'<label>city<select name="city" required><option value="">choose your city</option>'+ZONES.map(function(z){return '<optgroup label="'+z[0]+' - EGP '+z[1]+' delivery">'+z[2].map(function(c){return '<option>'+c+'</option>'}).join('')+'</optgroup>'}).join('')+'</select></label>'
+ +'<fieldset class="pay"><legend>payment method</legend><label><input type="radio" name="payment" value="cash" checked> cash on delivery</label>'
+ +'<label'+(PAYMOB_LINK?'':' class="off"')+'><input type="radio" name="payment" value="visa"'+(PAYMOB_LINK?'':' disabled')+'> visa / card'+(PAYMOB_LINK?'':' (coming soon)')+'</label></fieldset></form>'
  +'<div class="cosum" id="cosum"></div></div>';
  updateCo();
 }
@@ -852,7 +902,7 @@ function updateCo(){
  +'<div class="corow"><span>delivery</span><b>'+(fee===null?'choose your city':fee===0?'free':money(fee))+'</b></div>'
  +'<div class="tot" style="margin-top:12px"><span>total</span><span>'+money(sub-dc+(fee||0))+'</span></div>'
  +'<label style="display:flex;gap:10px;align-items:flex-start;margin:6px 0 10px;font-size:.88rem;cursor:pointer"><input type="checkbox" id="agree" form="coform" required'+(co.a?' checked':'')+' style="width:20px;height:20px;flex:none"><span>I have read and accept the <a href="#shipping" target="_blank" style="text-decoration:underline">shipping policy</a> and the <a href="#returns" target="_blank" style="text-decoration:underline">return &amp; exchange policy</a>.</span></label>'
- +'<button class="btn" form="coform" type="submit" style="width:100%;margin-top:6px;cursor:pointer">place order</button><p style="color:var(--muted);font-size:.8rem;margin-top:10px">payment on delivery. free shipping over EGP 3,500.</p>';
+ +'<button class="btn" form="coform" type="submit" style="width:100%;margin-top:6px;cursor:pointer">place order</button><p style="color:var(--muted);font-size:.8rem;margin-top:10px">free shipping over EGP 3,500.</p>';
  s.innerHTML=h;
 }
 $('#cobox').addEventListener('click',function(e){
@@ -871,11 +921,12 @@ $('#cobox').addEventListener('submit',async function(e){
  var form=e.target,btn=document.querySelector('button[form="coform"]');
  var d=new FormData(form);
  var ship={name:d.get('name'),email:d.get('email'),phone:d.get('phone'),address:d.get('address'),city:d.get('city')};
+ var pay=d.get('payment')==='visa'&&PAYMOB_LINK?'visa':'cash';
  var no,total,items,fee;
  if(btn){btn.disabled=true;btn.textContent='sending...'}
  if(sb){
   var r;
-  try{r=await sb.rpc('place_order',{p_items:cart.map(function(i){return {id:i.id,color:i.color,size:i.size,qty:i.qty}}),p_ship:ship,p_promo:co.p?co.p.code:''})}catch(x){r={error:x}}
+  try{r=await sb.rpc('place_order',{p_items:cart.map(function(i){return {id:i.id,color:i.color,size:i.size,qty:i.qty}}),p_ship:ship,p_promo:co.p?co.p.code:'',p_payment:pay})}catch(x){r={error:x}}
   if(r.error||!r.data){if(btn){btn.disabled=false;btn.textContent='place order'}var em=String((r.error&&r.error.message)||'');toast(/promo used/.test(em)?'this code was already used, or is for first orders only. clear the promo box and try again.':/item unavailable/.test(em)?'an item in your bag is no longer available. please remove it and try again.':/bad city/.test(em)?'please choose your city from the list.':'could not place your order. please check your details and try again.');return}
   no=r.data.no;total=r.data.total;items=r.data.items;fee=r.data.shipping||0;
  }else{
@@ -883,13 +934,14 @@ $('#cobox').addEventListener('submit',async function(e){
   toast('ordering is not available yet. please try again soon.');return;
  }
  var txt='New Riva order '+no+'\n\n'+items.map(function(i){return i.qty+' x '+i.name+' ('+i.color+', '+i.size+') - EGP '+(i.price*i.qty)}).join('\n')
-  +'\nDelivery: '+money(fee)+'\nTotal: '+money(total)+' (pay on delivery)\n\nName: '+ship.name+'\nPhone: '+ship.phone+'\nEmail: '+ship.email+'\nAddress: '+ship.address+', '+ship.city;
+  +'\nDelivery: '+money(fee)+'\nTotal: '+money(total)+' ('+(pay==='visa'?'visa, check Paymob':'cash on delivery')+')\n\nName: '+ship.name+'\nPhone: '+ship.phone+'\nEmail: '+ship.email+'\nAddress: '+ship.address+', '+ship.city;
  if(ORDER_KEY)fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:ORDER_KEY,subject:'Riva order '+no,from_name:'Riva store',replyto:ship.email,message:txt})}).catch(function(){});
  var u=me(),note;
  if(u)note='saved to your account. <a href="#account" style="color:var(--accent);font-weight:700;text-decoration:underline">view your orders</a>';
  else note='log in next time to keep your orders in your account.<br><button class="btn" data-auth="login" type="button" style="margin-top:12px">log in or sign up</button>';
  cart=[];save();coDone=true;drawCart();
- $('#cobox').innerHTML='<p class="eyebrow">order placed</p><h1 class="ptitle">thank you!</h1><p class="psub">order number: <b>'+esc(no)+'</b><br>total '+money(total)+' (includes delivery '+money(fee)+'). pay on delivery.</p><p class="psub">'+'we got your order and will contact you on '+esc(ship.phone)+' to confirm.'+'</p><p class="psub">'+note+'</p><a class="btn" href="#home" style="margin-top:10px">back to the shop</a>';
+ $('#cobox').innerHTML='<p class="eyebrow">order placed</p><h1 class="ptitle">thank you!</h1><p class="psub">order number: <b>'+esc(no)+'</b><br>total '+money(total)+' (includes delivery '+money(fee)+'). '+(pay==='visa'?'payment: visa.':'pay cash on delivery.')+'</p>'+(pay==='visa'?'<p class="psub">finish your payment of <b>'+money(total)+'</b> on Paymob.<br><a class="btn" style="margin-top:12px" target="_blank" rel="noopener" href="'+esc(PAYMOB_LINK)+'">pay now</a></p>':'')+'<div id="costatus" role="status">'+statusHtml('new')+'</div><p class="psub">'+'we got your order and will contact you on '+esc(ship.phone)+' to confirm.'+'</p><p class="psub">'+note+'</p><a class="btn" href="#home" style="margin-top:10px">back to the shop</a>';
+ last=tracked={no:no,phone:ship.phone};try{localStorage.setItem('riva_last',JSON.stringify(last))}catch(x){}
  window.scrollTo(0,0);
  truckShow(no);
  loadBest().then(renderAll);
@@ -1219,13 +1271,14 @@ function popHero(){
 function route(){
  var h=location.hash.slice(1),m=h.match(/^product-(\d+)$/);
  var p=m&&PRODUCTS.filter(function(x){return x.id==m[1]})[0];
- var am=h.match(/^admin(?:-(new)|-item-(\d+))?$/);var key=p?'pdp':(am?'admin':({women:1,men:1,contact:1,account:1,checkout:1,shipping:1,returns:1}[h]?h:'home'));
+ var am=h.match(/^admin(?:-(new)|-item-(\d+))?$/);var key=p?'pdp':(am?'admin':({women:1,men:1,contact:1,account:1,checkout:1,shipping:1,returns:1,track:1}[h]?h:'home'));
  if(key==='account'&&!me()){key='home';openAuth('login')}
  if(key==='admin'&&!admin()){key='home';openAdminLogin()}
- ['home','women','men','contact','account','admin','checkout','shipping','returns'].forEach(function(k){$('#page-'+k).hidden=(k!==key)});
+ ['home','women','men','contact','account','admin','checkout','shipping','returns','track'].forEach(function(k){$('#page-'+k).hidden=(k!==key)});
  if(key==='account')renderAccount();
  if(key==='admin')renderAdmin();
  if(key==='checkout')renderCheckout();
+ if(key==='track')openTrack();
  $('#pdp').hidden=(key!=='pdp');
  var cur=p?grp(p):key;
  document.querySelectorAll('#menu a').forEach(function(a){
