@@ -243,6 +243,13 @@ button.btn{cursor:pointer;font-family:var(--sans)}
 .cform h2{font-family:var(--serif);font-weight:400;font-size:1.5rem}
 .policy{max-width:820px}.policy h2{font-family:var(--serif);font-weight:400;font-size:1.4rem;margin:32px 0 10px}.policy p{margin-bottom:10px}.policy ul{margin:0 0 10px;padding-left:20px}.policy a{text-decoration:underline}.tbl{overflow-x:auto;margin-bottom:10px}.policy table{border-collapse:collapse;min-width:560px;width:100%;font-size:.9rem}.policy th,.policy td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 .truck{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;overflow:hidden}.road{width:100%;border-bottom:3px dashed var(--line);height:120px}.van{width:240px;height:120px;display:block}.tmsg{font-family:var(--serif);font-size:1.6rem;padding:0 16px}
+.sheet{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:8px;background:var(--card)}.sheet table{border-collapse:collapse;width:max-content;min-width:100%;font-size:.85rem}.sheet th,.sheet td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;white-space:nowrap}.sheet th{position:sticky;top:0;background:var(--ink);color:var(--bg);z-index:1}.sheet td.wrapc{white-space:normal;min-width:200px}.sheet select{padding:4px 6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+.obar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.obar input{flex:1;min-width:200px;padding:10px 12px;border:2px dashed var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-family:var(--sans);font-size:1rem}.obar .btn{padding:9px 20px}
+#ototals{margin-bottom:12px}#ototals small{color:var(--muted)}
+#aorders{width:calc(100vw - 32px);position:relative;left:50%;transform:translateX(-50%)}
+.sheet td.num{text-align:right}.sheet tbody tr:nth-child(even) td{background:var(--bg)}.sheet td{background:var(--card)}
+.sheet .rn{position:sticky;left:0;width:44px;min-width:44px;text-align:center;color:var(--muted);z-index:1}.sheet th.rn{color:var(--bg);z-index:3}
+.sheet th:nth-child(2),.sheet td:nth-child(2):not([colspan]){position:sticky;left:44px;z-index:1}.sheet th:nth-child(2){z-index:3}
 /* ---- photos ---- */
 .aph{display:flex;gap:10px;flex-wrap:wrap}
 .aim{position:relative;width:96px;height:120px;border-radius:8px;overflow:hidden;border:2px solid var(--line);background:var(--bg)}
@@ -956,18 +963,53 @@ function renderAdmin(){
  b.innerHTML=h;
 }
 var STATUSES=['new','confirmed','shipped','delivered','cancelled'];
+var ordRows=[];
+var ORD_COLS=['order number','date','name','phone','email','address','city','price paid','paid by','status','items','subtotal','discount','delivery'];
+function ordItems(o){return (o.items||[]).map(function(i){return i.qty+' x '+i.name+' ('+i.color+', '+i.size+')'})}
+function ordDate(o){return new Date(o.created_at).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'})}
+function ordShown(){
+ var q=($('#osearch')?$('#osearch').value:'').trim().toLowerCase();
+ if(!q)return ordRows;
+ return ordRows.filter(function(o){return [o.no,o.name,o.phone,o.email,o.address,o.city,o.payment||'cash',o.status,ordDate(o),ordItems(o).join(' ')].join(' ').toLowerCase().indexOf(q)>-1});
+}
+function drawOrders(){
+ var box=$('#osheet');if(!box)return;
+ var rows=ordShown();
+ box.innerHTML='<table><thead><tr><th class="rn">#</th>'+ORD_COLS.map(function(c){return '<th>'+c+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(function(o,n){
+  var sel=function(a,list,v){return '<select data-a="'+a+'" data-oid="'+o.id+'" aria-label="'+(a==='opay'?'paid by':'status')+'">'+list.map(function(x){return '<option'+(x===v?' selected':'')+'>'+x+'</option>'}).join('')+'</select>'};
+  return '<tr><td class="rn">'+(n+1)+'</td><td><b>'+esc(o.no)+'</b></td><td>'+ordDate(o)+'</td><td>'+esc(o.name)+'</td><td>'+esc(o.phone)+'</td><td>'+esc(o.email||'')+'</td><td class="wrapc">'+esc(o.address)+'</td><td>'+esc(o.city)+'</td>'
+  +'<td class="num"><b>'+money(o.total||0)+'</b></td><td>'+sel('opay',['cash','visa'],o.payment||'cash')+'</td><td>'+sel('ostat',STATUSES,o.status)+'</td>'
+  +'<td class="wrapc">'+ordItems(o).map(esc).join('<br>')+'</td><td class="num">'+money(o.subtotal||0)+'</td><td class="num">'+(o.discount?'-'+money(o.discount)+(o.promo?' ('+esc(o.promo)+')':''):'')+'</td><td class="num">'+money(o.shipping||0)+'</td></tr>';
+ }).join('')+(rows.length?'':'<tr><td colspan="'+(ORD_COLS.length+1)+'">no orders match your search.</td></tr>')+'</tbody></table>';
+ ordTotals();
+}
+function ordTotals(){
+ var el=$('#ototals');if(!el)return;
+ var rows=ordShown(),live=rows.filter(function(o){return o.status!=='cancelled'});
+ var sum=function(p){return live.filter(function(o){return !p||(o.payment||'cash')===p}).reduce(function(t,o){return t+(+o.total||0)},0)};
+ el.innerHTML=rows.length+' order(s) &middot; total <b>'+money(sum())+'</b> &middot; cash <b>'+money(sum('cash'))+'</b> &middot; visa <b>'+money(sum('visa'))+'</b> <small>(cancelled orders not added)</small>';
+}
+function ordDownload(){
+ var cell=function(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ var phone=function(v){v=String(v||'');return /^\+?[0-9 ]+$/.test(v)?'"=""'+v+'"""':cell(v)};
+ var lines=[ORD_COLS.map(cell).join(',')].concat(ordShown().map(function(o){
+  return [cell(o.no),cell(ordDate(o)),cell(o.name),phone(o.phone),cell(o.email),cell(o.address),cell(o.city),+o.total||0,cell(o.payment||'cash'),cell(o.status),cell(ordItems(o).join('; ')),+o.subtotal||0,+o.discount||0,+o.shipping||0].join(',');
+ }));
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ a.download='riva-orders.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+}
 async function adminOrders(){
  var box=$('#aorders');if(!box)return;
- var r=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(200);
- if(r.error){box.innerHTML='<p class="noord">could not load orders.</p>';return}
- if(!r.data.length){box.innerHTML='<p class="noord">no orders yet.</p>';return}
- box.innerHTML=r.data.map(function(o){
-  return '<div class="ord"><header><span>order number: '+esc(o.no)+'</span><small>'+new Date(o.created_at).toLocaleString('en-GB')+'</small></header>'
-  +'<p>'+esc(o.name)+' &middot; '+esc(o.phone)+(o.email?' &middot; '+esc(o.email):'')+'<br>'+esc(o.address)+', '+esc(o.city)+'</p>'
-  +'<ul style="padding:0">'+o.items.map(function(i){return '<li>'+i.qty+' x '+esc(i.name)+' ('+esc(i.color)+', '+esc(i.size)+')</li>'}).join('')+'</ul>'
-  +'<div class="tt">'+(o.discount?'discount -'+money(o.discount)+(o.promo?' ('+esc(o.promo)+')':'')+' &middot; ':'')+'delivery '+money(o.shipping||0)+' &middot; total '+money(o.total)+'</div>'
-  +'<label>status <select data-a="ostat" data-oid="'+o.id+'">'+STATUSES.map(function(s){return '<option'+(s===o.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select></label></div>';
- }).join('');
+ var all=[],from=0,r;
+ for(;;){
+  r=await sb.from('orders').select('*').order('created_at',{ascending:false}).range(from,from+999);
+  if(r.error){box.innerHTML='<p class="noord">could not load orders.</p>';return}
+  all=all.concat(r.data);if(r.data.length<1000)break;from+=1000;
+ }
+ ordRows=all;
+ if(!all.length){box.innerHTML='<p class="noord">no orders yet.</p>';return}
+ box.innerHTML='<div class="obar"><input id="osearch" type="search" placeholder="search name, phone, order number..." aria-label="Search orders"><button class="btn" data-a="ocsv" type="button">download for excel</button></div><p id="ototals"></p><div class="sheet" id="osheet"></div>';
+ drawOrders();
 }
 async function adminPromos(){
  var box=$('#apromo');if(!box)return;
@@ -1071,6 +1113,7 @@ $('#adminbox').addEventListener('click',async function(e){
  var t=e.target.closest('[data-at]');if(t){atab=t.dataset.at;renderAdmin();return}
  if(e.target.closest('#alogout')){await logOut();updateAuthUI();toast('logged out');location.hash='home';route();return}
  var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a;
+ if(a==='ocsv'){ordDownload();return}
  if(a==='pick'){var fi=$('#afile');fi.dataset.k=b.dataset.k;fi.click()
  }else if(a==='idel'){adImgs[b.dataset.k].splice(+b.dataset.i,1);$('#aph').innerHTML=phHtml()
  }else if(a==='imain'){var L0=adImgs[b.dataset.k];L0.unshift(L0.splice(+b.dataset.i,1)[0]);$('#aph').innerHTML=phHtml()
@@ -1108,7 +1151,14 @@ $('#adminbox').addEventListener('click',async function(e){
 
 $('#adminbox').addEventListener('change',function(e){
  if(e.target.dataset&&e.target.dataset.a==='fmon'){fmon=e.target.value;adminFinance(false);return}
- if(e.target.dataset&&e.target.dataset.a==='ostat'){sb.from('orders').update({status:e.target.value}).eq('id',e.target.dataset.oid).then(function(x){toast(x.error?'could not update status':'status updated')});return}
+ var oa=e.target.dataset&&e.target.dataset.a;
+ if(oa==='opay'||oa==='ostat'){
+  var col=oa==='opay'?'payment':'status',what=oa==='opay'?'payment':'status',val=e.target.value,oid=e.target.dataset.oid,up={};up[col]=val;
+  sb.from('orders').update(up).eq('id',oid).then(function(x){
+   if(x.error){toast('could not update '+what);drawOrders();return}
+   ordRows.forEach(function(o){if(o.id===oid)o[col]=val});ordTotals();toast(what+' updated');
+  });return;
+ }
  if(e.target.id!=='afile')return;
  var k=e.target.dataset.k,fs=[].slice.call(e.target.files);e.target.value='';
  var L=adImgs[k]=adImgs[k]||[],room=8-L.length;
@@ -1116,7 +1166,7 @@ $('#adminbox').addEventListener('change',function(e){
  fs=fs.slice(0,room);var todo=fs.length,n=0;toast('adding photos...');
  fs.forEach(function(f){shrink(f,function(u){if(u){L.push(u);n++}if(--todo===0){$('#aph').innerHTML=phHtml();toast(n?n+' photo'+(n===1?'':'s')+' added':'could not read that file')}})});
 });
-$('#adminbox').addEventListener('input',function(e){if(e.target.dataset&&e.target.dataset.f==='colors')$('#aph').innerHTML=phHtml()});
+$('#adminbox').addEventListener('input',function(e){if(e.target.id==='osearch'){drawOrders();return}if(e.target.dataset&&e.target.dataset.f==='colors')$('#aph').innerHTML=phHtml()});
 var ps={};
 function drawPdp(p){
  ps={c:0,i:0,size:p.sizes[1]||p.sizes[0],q:1};
