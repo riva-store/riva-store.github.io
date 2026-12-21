@@ -152,7 +152,7 @@ a.card{display:block}
 .bottle{position:absolute;left:120px;top:150px;width:200px;height:70px;z-index:2;color:var(--ink)}
 .cork{position:absolute;left:114px;top:174px;width:16px;height:22px;background:#c08a52;border-radius:3px;z-index:3;opacity:0}
 .sea{position:absolute;left:0;right:0;bottom:0;height:70px;z-index:4;pointer-events:none;overflow:hidden}
-.bwave{position:absolute;left:0;bottom:0;width:680px;height:70px;fill:var(--accent);opacity:.55;animation:wv 5s linear infinite}
+.bwave{position:absolute;left:0;bottom:0;width:680px;height:70px;max-width:none;will-change:transform;fill:var(--accent);opacity:.55;animation:wv 5s linear infinite}
 @keyframes wv{to{transform:translateX(-340px)}}
 .bcap{margin:14px 0;min-height:1.6em;font-family:var(--serif);font-size:1.15rem}
 .bcard .btn{cursor:pointer}
@@ -728,7 +728,7 @@ async function renderAccount(){
  var list=[];try{var r=await sb.from('orders').select('no,created_at,items,total,status').order('created_at',{ascending:false});list=r.data||[]}catch(e){}
  if(!list.length)h+='<p class="noord">no orders yet. when you check out while logged in, they appear here.</p>';
  list.forEach(function(o){
-  h+='<div class="ord"><header><span>order '+esc(o.no)+' &middot; '+esc(o.status||'new')+'</span><small>'+new Date(o.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+'</small></header><ul style="padding:0">'
+  h+='<div class="ord"><header><span>order number: '+esc(o.no)+' &middot; '+esc(o.status||'new')+'</span><small>'+new Date(o.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+'</small></header><ul style="padding:0">'
   +o.items.map(function(i){return '<li>'+i.qty+' x '+esc(i.name)+' ('+esc(i.color)+', '+esc(i.size)+')</li>'}).join('')+'</ul><div class="tt">'+money(o.total)+'</div></div>';
  });
  box.innerHTML=h;
@@ -882,7 +882,7 @@ $('#cobox').addEventListener('submit',async function(e){
  if(u)note='saved to your account. <a href="#account" style="color:var(--accent);font-weight:700;text-decoration:underline">view your orders</a>';
  else note='log in next time to keep your orders in your account.<br><button class="btn" data-auth="login" type="button" style="margin-top:12px">log in or sign up</button>';
  cart=[];save();coDone=true;drawCart();
- $('#cobox').innerHTML='<p class="eyebrow">order placed</p><h1 class="ptitle">thank you!</h1><p class="psub">order '+esc(no)+', total '+money(total)+' (includes delivery '+money(fee)+'). pay on delivery.</p><p class="psub">'+'we got your order and will contact you on '+esc(ship.phone)+' to confirm.'+'</p><p class="psub">'+note+'</p><a class="btn" href="#home" style="margin-top:10px">back to the shop</a>';
+ $('#cobox').innerHTML='<p class="eyebrow">order placed</p><h1 class="ptitle">thank you!</h1><p class="psub">order number: <b>'+esc(no)+'</b><br>total '+money(total)+' (includes delivery '+money(fee)+'). pay on delivery.</p><p class="psub">'+'we got your order and will contact you on '+esc(ship.phone)+' to confirm.'+'</p><p class="psub">'+note+'</p><a class="btn" href="#home" style="margin-top:10px">back to the shop</a>';
  window.scrollTo(0,0);
  truckShow(no);
  loadBest().then(renderAll);
@@ -893,10 +893,10 @@ function truckShow(no){
  var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
  var w=document.createElement('div');w.className='truck';w.setAttribute('role','dialog');w.setAttribute('aria-label','Order placed');
  w.innerHTML='<div class="road"><svg class="van" viewBox="0 0 240 120" aria-hidden="true"><g stroke="#1d2b3a" stroke-width="3" stroke-linejoin="round"><rect x="8" y="14" width="146" height="74" rx="8" fill="#1676a3"/><path d="M154 38H196L228 66V88H154Z" fill="#e8c872"/><path d="M164 46H192L212 64H164Z" fill="#cfe8f0"/><circle cx="50" cy="94" r="17" fill="#1d2b3a"/><circle cx="190" cy="94" r="17" fill="#1d2b3a"/></g><circle cx="50" cy="94" r="6" fill="#fff"/><circle cx="190" cy="94" r="6" fill="#fff"/><text x="81" y="64" text-anchor="middle" font-family="Gloock,Georgia,serif" font-size="40" fill="#fff">riva.</text></svg></div>'
- +'<p class="tmsg" role="status">your order is on its way</p><p>order '+esc(no)+'</p><button class="btn" type="button">done</button>';
+ +'<p class="tmsg" role="status">your order is on its way</p><p>order number: <b>'+esc(no)+'</b></p><button class="btn" type="button">done</button>';
  document.body.appendChild(w);
  var van=w.querySelector('.van');
- if(!calm)van.animate([{transform:'translateX(-260px)'},{transform:'translateX(calc(50vw - 120px))',offset:.4},{transform:'translateX(calc(50vw - 120px))',offset:.65},{transform:'translateX(100vw)'}],{duration:4200,easing:'ease-in-out',fill:'forwards'});
+ if(!calm)van.animate([{transform:'translateX(-260px)'},{transform:'translateX(calc(50vw - 120px))',offset:.4},{transform:'translateX(calc(50vw - 120px))',offset:.65},{transform:'translateX(100vw)'}],{duration:6500,easing:'ease-in-out',fill:'forwards'});
  else van.style.transform='translateX(calc(50vw - 120px))';
  var btn=w.querySelector('button');btn.focus();btn.addEventListener('click',function(){w.remove()});
 }
@@ -962,7 +962,7 @@ async function adminOrders(){
  if(r.error){box.innerHTML='<p class="noord">could not load orders.</p>';return}
  if(!r.data.length){box.innerHTML='<p class="noord">no orders yet.</p>';return}
  box.innerHTML=r.data.map(function(o){
-  return '<div class="ord"><header><span>order '+esc(o.no)+'</span><small>'+new Date(o.created_at).toLocaleString('en-GB')+'</small></header>'
+  return '<div class="ord"><header><span>order number: '+esc(o.no)+'</span><small>'+new Date(o.created_at).toLocaleString('en-GB')+'</small></header>'
   +'<p>'+esc(o.name)+' &middot; '+esc(o.phone)+(o.email?' &middot; '+esc(o.email):'')+'<br>'+esc(o.address)+', '+esc(o.city)+'</p>'
   +'<ul style="padding:0">'+o.items.map(function(i){return '<li>'+i.qty+' x '+esc(i.name)+' ('+esc(i.color)+', '+esc(i.size)+')</li>'}).join('')+'</ul>'
   +'<div class="tt">'+(o.discount?'discount -'+money(o.discount)+(o.promo?' ('+esc(o.promo)+')':'')+' &middot; ':'')+'delivery '+money(o.shipping||0)+' &middot; total '+money(o.total)+'</div>'
