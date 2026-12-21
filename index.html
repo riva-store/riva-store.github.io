@@ -242,6 +242,7 @@ button.btn{cursor:pointer;font-family:var(--sans)}
 #page-checkout .shop{padding:50px 0 80px}
 .cform h2{font-family:var(--serif);font-weight:400;font-size:1.5rem}
 .policy{max-width:820px}.policy h2{font-family:var(--serif);font-weight:400;font-size:1.4rem;margin:32px 0 10px}.policy p{margin-bottom:10px}.policy ul{margin:0 0 10px;padding-left:20px}.policy a{text-decoration:underline}.tbl{overflow-x:auto;margin-bottom:10px}.policy table{border-collapse:collapse;min-width:560px;width:100%;font-size:.9rem}.policy th,.policy td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.truck{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;overflow:hidden}.road{width:100%;border-bottom:3px dashed var(--line);height:120px}.van{width:240px;height:120px;display:block}.tmsg{font-family:var(--serif);font-size:1.6rem;padding:0 16px}
 /* ---- photos ---- */
 .aph{display:flex;gap:10px;flex-wrap:wrap}
 .aim{position:relative;width:96px;height:120px;border-radius:8px;overflow:hidden;border:2px solid var(--line);background:var(--bg)}
@@ -312,14 +313,14 @@ img,svg{max-width:100%}
   <svg class="bow pop" viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 20C22 4 4 6 6 18c2 12 20 6 26 2zM32 20c10-16 28-14 26-2-2 12-20 6-26 2z"/><circle cx="32" cy="20" r="3" fill="currentColor"/><path d="M30 24 24 38M34 24l6 14"/></svg>
   <p class="eyebrow pop">summer collection 01</p>
   <h1><span class="w pop">made</span> <span class="w pop">for</span> <span class="w pop">the</span><br><em><span class="w pop">salty</span> <span class="w pop">hours.</span></em></h1>
-  <p class="sub pop">Bikinis, one pieces and trunks that move with you from the first dip to the last golden hour.</p>
+  <p class="sub pop">One pieces and trunks that move with you from the first dip to the last golden hour.</p>
   <div class="cta"><a class="btn pop" href="#women">shop women</a><a class="btn ghost pop" href="#men">shop men</a></div>
 </div></section>
 
 
 <section class="strip" aria-hidden="true"><div class="track" id="track"></div></section>
 <section class="cats"><div class="wrap"><div class="catgrid">
-  <a class="cat" href="#women"><div class="cthumb" id="cat-w" style="background-color:#cfe8f0"></div><h3>for her</h3><span>bikinis and one pieces</span></a>
+  <a class="cat" href="#women"><div class="cthumb" id="cat-w" style="background-color:#cfe8f0"></div><h3>for her</h3><span>one pieces</span></a>
   <a class="cat" href="#men"><div class="cthumb" id="cat-m" style="background-color:#d9ecf2"></div><h3>for him</h3><span>swim trunks and board shorts</span></a>
 </div></div></section>
 <section class="shop"><div class="wrap"><h2 class="section-title">bestsellers</h2><div class="cards" id="cards-home"></div></div></section>
@@ -331,12 +332,7 @@ img,svg{max-width:100%}
 </div></section>
 </div>
 <div id="page-women" class="page" hidden><section class="shop"><div class="wrap rel"><div class="deco dr1" data-art="umbrella" data-c="#2fa4bf" style="--r0:8deg;--dl:0s"><div class="fl"></div></div><div class="deco dr2" data-art="slipper" data-c="#f1b5c2" style="--r0:-8deg;--dl:-2s"><div class="fl"></div></div>
-  <p class="eyebrow">for her</p><h1 class="ptitle">women's swimwear</h1><p class="psub">Bikinis and one pieces made to move, stretch and dry fast.</p>
-  <div class="tabs" id="tabs">
-    <button class="tab" data-filter="all" aria-pressed="true">all</button>
-    <button class="tab" data-filter="bikini" aria-pressed="false">bikinis</button>
-    <button class="tab" data-filter="onepiece" aria-pressed="false">one pieces</button>
-  </div>
+  <p class="eyebrow">for her</p><h1 class="ptitle">women's swimwear</h1><p class="psub">One pieces made to move, stretch and dry fast.</p>
   <div class="cards" id="cards-women"></div>
 </div></section></div>
 <div id="page-men" class="page" hidden><section class="shop"><div class="wrap rel"><div class="deco dr1" data-art="shovel" data-c="#25506e" style="--r0:8deg;--dl:0s"><div class="fl"></div></div><div class="deco dr2" data-art="slipper" data-c="#2fa4bf" style="--r0:-8deg;--dl:-2s"><div class="fl"></div></div>
@@ -378,7 +374,7 @@ img,svg{max-width:100%}
   <div class="wrap">
     <div class="cols">
       <div><div class="logo">riva.</div><p style="opacity:.7;margin-top:8px;max-width:240px">Swimwear for salty hair and slow afternoons.</p><a href="#admin" id="adminlink" class="fadm">admin login</a></div>
-      <div><h4>shop</h4><ul><li><a href="#women" data-filter="bikini">bikinis</a></li><li><a href="#women" data-filter="onepiece">one pieces</a></li><li><a href="#men">men's trunks</a></li></ul></div>
+      <div><h4>shop</h4><ul><li><a href="#women">one pieces</a></li><li><a href="#men">men's trunks</a></li></ul></div>
       <div><h4>help</h4><ul><li><a href="#contact">contact us</a></li><li><a href="#top" class="soon">size guide</a></li><li><a href="#shipping">shipping</a></li><li><a href="#returns">returns</a></li></ul></div>
       <div><h4>follow</h4><ul><li><a href="#top" class="soon">instagram</a></li><li><a href="#top" class="soon">tiktok</a></li></ul></div>
     </div>
@@ -399,8 +395,6 @@ img,svg{max-width:100%}
 (function(){
 var $=function(s){return document.querySelector(s)};
 var PRODUCTS=[
- {id:1,name:'the sea duo',type:'bikini',label:'bikini set',price:1450,sizes:['XS','S','M','L'],colors:[['lagoon','#2fa4bf'],['deep sea','#25506e'],['sand','#e8c872']],bg:'#cfe8f0'},
- {id:2,name:'the bandeau',type:'bikini',label:'ruched bikini',price:1250,sizes:['XS','S','M','L'],colors:[['sea shell','#f1b5c2'],['navy','#1d2b3a'],['lagoon','#2fa4bf']],bg:'#dcecf3'},
  {id:3,name:'the scoop',type:'onepiece',label:'scoop back one piece',price:1750,sizes:['XS','S','M','L'],colors:[['lagoon','#2fa4bf'],['sand','#e8c872'],['deep sea','#25506e']],bg:'#c4dfea'},
  {id:4,name:'the wrap',type:'onepiece',label:'wrap one piece',price:1890,sizes:['XS','S','M','L'],colors:[['navy','#1d2b3a'],['sea shell','#f1b5c2'],['sage','#8aa38b']],bg:'#d5ebe8'},
  {id:5,name:'the classic',type:'trunks',label:"men's swim trunks",price:950,sizes:['S','M','L','XL'],colors:[['deep sea','#25506e'],['sand','#e8c872'],['lagoon','#2fa4bf']],bg:'#d9ecf2'},
@@ -464,10 +458,7 @@ function cardHtml(p){
  +'<button class="add">add to bag</button></article>';
 }
 function renderInto(sel,list){$(sel).innerHTML=list.length?list.map(cardHtml).join(''):'<p class="noord">nothing here yet. check back soon.</p>'}
-function setFilter(f){
- document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-pressed',t.dataset.filter===f)});
- renderInto('#cards-women',PRODUCTS.filter(function(p){return grp(p)==='women'&&(f==='all'||p.type===f)}));
-}
+function setFilter(){renderInto('#cards-women',PRODUCTS.filter(function(p){return grp(p)==='women'}))}
 function onCardClick(e){
  var card=e.target.closest('.card');if(!card)return;
  var p=PRODUCTS.filter(function(x){return x.id==card.dataset.id})[0];
@@ -481,8 +472,6 @@ function onCardClick(e){
  if(e.target.closest('.add')){addToCart(p,state[p.id].c,card.querySelector('select').value,1)}
 }
 ['#cards-women','#cards-men','#cards-home'].forEach(function(sel){$(sel).addEventListener('click',onCardClick)});
-$('#tabs').addEventListener('click',function(e){var b=e.target.closest('.tab');if(b)setFilter(b.dataset.filter)});
-document.querySelectorAll('a[data-filter]').forEach(function(a){a.addEventListener('click',function(){setFilter(a.dataset.filter)})});
 function fillArt(){
  document.querySelectorAll('[data-art]').forEach(function(el){
   var t=el.querySelector('.fl')||el;t.innerHTML=art(el.dataset.art,el.dataset.c);
@@ -496,7 +485,7 @@ function renderAll(){
  setFilter('all');
  renderInto('#cards-men',PRODUCTS.filter(function(p){return grp(p)==='men'}));
  renderInto('#cards-home',bestOf());
- $('#cat-w').innerHTML=ph('images/women.jpg','','bikini','#2fa4bf','Women\'s swimwear',prev('women'));$('#cat-m').innerHTML=ph('images/men.jpg','','trunks','#25506e','Men\'s swimwear',prev('men'));
+ drawCat('#cat-w','women','onepiece','#2fa4bf','Women\'s swimwear','women','one pieces');drawCat('#cat-m','men','trunks','#25506e','Men\'s swimwear','men','swim trunks and board shorts');
 }
 
 /* cart */
@@ -516,7 +505,7 @@ function drawCart(){
   +'<div><h4>'+p.name+'</h4><small>'+i.color+' / '+i.size+'</small><div class="qty"><button data-a="minus" aria-label="Less">&minus;</button><span>'+i.qty+'</span><button data-a="plus" aria-label="More">+</button></div></div>'
   +'<div><b>'+money(p.price*i.qty)+'</b><button class="rm" data-a="rm">remove</button></div></div>';
  });
- $('#items').innerHTML=h||'<div class="empty"><div class="eart">'+art('bikini','#2fa4bf')+'</div>your bag is empty.<br>go find something salty.</div>';
+ $('#items').innerHTML=h||'<div class="empty"><div class="eart">'+art('onepiece','#2fa4bf')+'</div>your bag is empty.<br>go find something salty.</div>';
  $('#bag').textContent='bag ('+n+')';
  $('#total').textContent=money(total);
  if(!$('#page-checkout').hidden)updateCo();
@@ -778,6 +767,18 @@ var SEED_PRODUCTS=JSON.parse(JSON.stringify(PRODUCTS)).map(function(p){var i=INF
 try{localStorage.removeItem('nm_promo')}catch(e){}
 function saveStore(){return true}
 function refresh(){state={};renderAll();drawCart();return true}
+var SOLD=[];
+async function loadBest(){if(!sb)return;try{var r=await sb.rpc('best_sellers');if(!r.error&&r.data)SOLD=r.data.map(function(x){return x.id})}catch(e){}}
+function topOf(g){
+ var l=PRODUCTS.filter(function(p){return grp(p)===g});
+ for(var i=0;i<SOLD.length;i++){var f=l.filter(function(p){return p.id==SOLD[i]})[0];if(f)return {p:f,sold:true}}
+ return l.length?{p:l.filter(function(p){return p.best})[0]||l[0],sold:false}:null;
+}
+function drawCat(sel,g,type,hex,alt,key,text){
+ var t=topOf(g),el=$(sel);
+ el.innerHTML=t?pic(t.p,0):ph('images/'+key+'.jpg','',type,hex,alt,prev(key));
+ el.parentNode.querySelector('span').textContent=t?(t.sold?'best seller: ':'featured: ')+t.p.name:text;
+}
 async function loadStore(){
  if(!sb){PRODUCTS=SEED_PRODUCTS.slice();return}
  try{var r=await sb.from('products').select('id,data').order('id');if(r.error)throw r.error;PRODUCTS=r.data.map(function(x){return Object.assign({},x.data,{id:x.id})})}
@@ -882,8 +883,22 @@ $('#cobox').addEventListener('submit',async function(e){
  cart=[];save();coDone=true;drawCart();
  $('#cobox').innerHTML='<p class="eyebrow">order placed</p><h1 class="ptitle">thank you!</h1><p class="psub">order '+esc(no)+', total '+money(total)+' (includes delivery '+money(fee)+'). pay on delivery.</p><p class="psub">'+'we got your order and will contact you on '+esc(ship.phone)+' to confirm.'+'</p><p class="psub">'+note+'</p><a class="btn" href="#home" style="margin-top:10px">back to the shop</a>';
  window.scrollTo(0,0);
+ truckShow(no);
+ loadBest().then(renderAll);
 });
 
+/* delivery truck after an order */
+function truckShow(no){
+ var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var w=document.createElement('div');w.className='truck';w.setAttribute('role','dialog');w.setAttribute('aria-label','Order placed');
+ w.innerHTML='<div class="road"><svg class="van" viewBox="0 0 240 120" aria-hidden="true"><g stroke="#1d2b3a" stroke-width="3" stroke-linejoin="round"><rect x="8" y="14" width="146" height="74" rx="8" fill="#1676a3"/><path d="M154 38H196L228 66V88H154Z" fill="#e8c872"/><path d="M164 46H192L212 64H164Z" fill="#cfe8f0"/><circle cx="50" cy="94" r="17" fill="#1d2b3a"/><circle cx="190" cy="94" r="17" fill="#1d2b3a"/></g><circle cx="50" cy="94" r="6" fill="#fff"/><circle cx="190" cy="94" r="6" fill="#fff"/><text x="81" y="64" text-anchor="middle" font-family="Gloock,Georgia,serif" font-size="40" fill="#fff">riva.</text></svg></div>'
+ +'<p class="tmsg" role="status">your order is on its way</p><p>order '+esc(no)+'</p><button class="btn" type="button">done</button>';
+ document.body.appendChild(w);
+ var van=w.querySelector('.van');
+ if(!calm)van.animate([{transform:'translateX(-260px)'},{transform:'translateX(calc(50vw - 120px))',offset:.4},{transform:'translateX(calc(50vw - 120px))',offset:.65},{transform:'translateX(100vw)'}],{duration:4200,easing:'ease-in-out',fill:'forwards'});
+ else van.style.transform='translateX(calc(50vw - 120px))';
+ var btn=w.querySelector('button');btn.focus();btn.addEventListener('click',function(){w.remove()});
+}
 /* admin dashboard */
 var atab='items';
 var PAL={lagoon:'#2fa4bf','deep sea':'#25506e',sand:'#e8c872','sea shell':'#f1b5c2',navy:'#1d2b3a',sage:'#8aa38b',coral:'#f08a7e',cream:'#f5ecd7',white:'#ffffff',black:'#111111'};
@@ -896,10 +911,10 @@ function hexOf(n){
 }
 function fld(l,n,v,t){return '<label>'+l+'<input data-f="'+n+'" value="'+esc(v)+'"'+(t?' type="'+t+'"':'')+'></label>'}
 function itemForm(p){
- var nw=!p;adImgs={};if(!nw){p.colors.forEach(function(c){adImgs[c[0].toLowerCase()]=(c[2]||[]).slice()});var lg=p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[]);if(lg.length&&p.colors.every(function(c){return !(c[2]&&c[2].length)}))adImgs[p.colors[0][0].toLowerCase()]=lg.slice()}p=p||{name:'',label:'',type:'bikini',price:'',sizes:['XS','S','M','L'],colors:[],desc:'',details:[],best:false,img:''};
+ var nw=!p;adImgs={};if(!nw){p.colors.forEach(function(c){adImgs[c[0].toLowerCase()]=(c[2]||[]).slice()});var lg=p.imgs&&p.imgs.length?p.imgs:(p.img?[p.img]:[]);if(lg.length&&p.colors.every(function(c){return !(c[2]&&c[2].length)}))adImgs[p.colors[0][0].toLowerCase()]=lg.slice()}p=p||{name:'',label:'',type:'onepiece',price:'',sizes:['XS','S','M','L'],colors:[],desc:'',details:[],best:false,img:''};
  return '<div class="ord adm" data-form'+(nw?'':' data-id="'+p.id+'"')+'><div class="agrid">'
- +fld('name','name',p.name)+fld('label (e.g. ruched bikini)','label',p.label)
- +'<label>type<select data-f="type">'+[['bikini','bikini (women)'],['onepiece','one piece (women)'],['trunks','trunks (men)']].map(function(o){return '<option value="'+o[0]+'"'+(p.type===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'
+ +fld('name','name',p.name)+fld('label (e.g. wrap one piece)','label',p.label)
+ +'<label>type<select data-f="type">'+[['onepiece','one piece (women)'],['trunks','trunks (men)']].map(function(o){return '<option value="'+o[0]+'"'+(p.type===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'
  +fld('price (EGP)','price',p.price,'number')+fld('sizes (comma separated)','sizes',p.sizes.join(', '))
  +fld('colors (names only, comma separated)','colors',p.colors.map(function(c){return c[0]}).join(', '))
  +'<div class="wide"><span class="lbl" style="display:block">photos for each color</span><div id="aph">'+phHtml(p.colors.map(function(c){return c[0]}))+'</div><input id="afile" type="file" accept="image/*" multiple hidden>'
@@ -1549,6 +1564,8 @@ initOcean();
 (async function(){
  await refreshUser();
  await loadStore();
+ PRODUCTS=PRODUCTS.filter(function(p){return p.type!=='bikini'});
+ await loadBest();
  renderAll();drawCart();updateAuthUI();route();
 })();
 })();
