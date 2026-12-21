@@ -776,8 +776,9 @@ function topOf(g){
 }
 function drawCat(sel,g,type,hex,alt,key,text){
  var t=topOf(g),el=$(sel);
- el.innerHTML=t?pic(t.p,0):ph('images/'+key+'.jpg','',type,hex,alt,prev(key));
- el.parentNode.querySelector('span').textContent=t?(t.sold?'best seller: ':'featured: ')+t.p.name:text;
+ var sold=t&&t.sold;
+ el.innerHTML=sold?pic(t.p,0):'';
+ el.parentNode.querySelector('span').textContent=sold?'best seller: '+t.p.name:text;
 }
 async function loadStore(){
  if(!sb){PRODUCTS=SEED_PRODUCTS.slice();return}
