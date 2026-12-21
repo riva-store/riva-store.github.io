@@ -256,6 +256,10 @@ button.btn{cursor:pointer;font-family:var(--sans)}
 .steps{display:flex;list-style:none;padding:0;margin:12px 0;gap:6px}.steps li{flex:1;text-align:center;font-size:.8rem;color:var(--muted);border-top:5px solid var(--line);padding-top:6px}
 .ord .steps li{font-size:.8rem}.steps li.done{border-color:var(--accent);color:var(--ink);font-weight:700}.cancelled{color:#d6455d;font-weight:700;margin:10px 0}
 #page-track .shop{padding:50px 0 80px}
+.was{color:var(--muted);font-weight:400;margin-right:8px}.now{color:#c0334d}
+@media(prefers-color-scheme:dark){.now{color:#ff8fa3}}
+.thumb,.stage{position:relative}.off-tag{position:absolute;top:10px;left:10px;background:#c0334d;color:#fff;font-weight:700;font-size:.8rem;padding:4px 10px;border-radius:999px;z-index:1;pointer-events:none}
+.meta{gap:10px}.meta b{white-space:nowrap;text-align:right}
 /* ---- photos ---- */
 .aph{display:flex;gap:10px;flex-wrap:wrap}
 .aim{position:relative;width:96px;height:120px;border-radius:8px;overflow:hidden;border:2px solid var(--line);background:var(--bg)}
@@ -430,6 +434,10 @@ function art(type,c){
  return '<svg viewBox="0 0 200 200"><path d="M42 54h116l6 42-8 70h-40l-12-48-12 48H52l-8-70z" fill="'+c+'" '+S+'/><path d="M42 54h116v12H42z" fill="rgba(255,255,255,.35)" '+S+'/><path d="M92 66c-2 12-4 18-8 24M108 66c2 12 4 18 8 24" fill="none" '+S+'/></svg>';
 }
 var money=function(n){return 'EGP '+n.toLocaleString('en-US')};
+function onSale(p){return +p.sale>0&&+p.sale<+p.price}
+function priceOf(p){return onSale(p)?+p.sale:+p.price}
+function priceHtml(p){return onSale(p)?'<s class="was" aria-label="was '+money(+p.price)+'">'+money(+p.price)+'</s><span class="now" aria-label="now '+money(+p.sale)+'">'+money(+p.sale)+'</span>':money(+p.price)}
+function saleTag(p){var n=onSale(p)?Math.round((1-p.sale/p.price)*100):0;return n?'<span class="off-tag">-'+n+'%</span>':''}
 var slug=function(t){return String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')};
 /* PREVIEW PHOTOS: free stock images (Shopify Burst, Creative Commons) so you can see the layout.
    Set USE_PREVIEW=false or add your own files to the images folder to replace them. */
@@ -468,8 +476,8 @@ function grp(p){return p.type==='trunks'?'men':'women'}
 function cardHtml(p){
  state[p.id]=state[p.id]||{c:0};
  var s=state[p.id];if(s.c>=p.colors.length)s.c=0;
- return '<article class="card" data-id="'+p.id+'"><div class="thumb" style="background-color:'+p.bg+'">'+pic(p,s.c)+'</div><h3>'+p.name+'</h3>'
- +'<div class="meta"><span>'+p.label+'</span><b>'+money(p.price)+'</b></div>'
+ return '<article class="card" data-id="'+p.id+'"><div class="thumb" style="background-color:'+p.bg+'">'+pic(p,s.c)+saleTag(p)+'</div><h3>'+p.name+'</h3>'
+ +'<div class="meta"><span>'+p.label+'</span><b>'+priceHtml(p)+'</b></div>'
  +'<div class="row"><div class="sws">'+p.colors.map(function(c,i){return '<button class="sw" data-c="'+i+'" style="background:'+c[1]+'" aria-label="'+c[0]+'" aria-pressed="'+(i===s.c)+'"></button>'}).join('')+'</div>'
  +'<select aria-label="Size">'+p.sizes.map(function(z,i){return '<option'+(i===1?' selected':'')+'>'+z+'</option>'}).join('')+'</select></div>'
  +'<button class="add">add to bag</button></article>';
@@ -484,7 +492,7 @@ function onCardClick(e){
  if(sw){
   state[p.id].c=+sw.dataset.c;
   card.querySelectorAll('.sw').forEach(function(b){b.setAttribute('aria-pressed',b===sw)});
-  card.querySelector('.thumb').innerHTML=pic(p,state[p.id].c);return;
+  card.querySelector('.thumb').innerHTML=pic(p,state[p.id].c)+saleTag(p);return;
  }
  if(e.target.closest('.add')){addToCart(p,state[p.id].c,card.querySelector('select').value,1)}
 }
@@ -517,10 +525,10 @@ function drawCart(){
  var n=0,total=0,h='';
  cart.forEach(function(i){
   var p=PRODUCTS.filter(function(x){return x.id===i.id})[0];
-  n+=i.qty;total+=p.price*i.qty;
+  n+=i.qty;total+=priceOf(p)*i.qty;
   h+='<div class="it" data-key="'+i.key+'"><div class="mini" style="background:'+p.bg+'">'+pic(p,Math.max(0,p.colors.map(function(c){return c[0]}).indexOf(i.color)))+'</div>'
   +'<div><h4>'+p.name+'</h4><small>'+i.color+' / '+i.size+'</small><div class="qty"><button data-a="minus" aria-label="Less">&minus;</button><span>'+i.qty+'</span><button data-a="plus" aria-label="More">+</button></div></div>'
-  +'<div><b>'+money(p.price*i.qty)+'</b><button class="rm" data-a="rm">remove</button></div></div>';
+  +'<div><b>'+(onSale(p)?'<s class="was">'+money(p.price*i.qty)+'</s><br>':'')+money(priceOf(p)*i.qty)+'</b><button class="rm" data-a="rm">remove</button></div></div>';
  });
  $('#items').innerHTML=h||'<div class="empty">your bag is empty.<br>go find something salty.</div>';
  $('#bag').textContent='bag ('+n+')';
@@ -889,13 +897,13 @@ function renderCheckout(){
  +'<div class="cosum" id="cosum"></div></div>';
  updateCo();
 }
-function cartSub(){return cart.reduce(function(t,i){var p=PRODUCTS.filter(function(x){return x.id===i.id})[0];return t+p.price*i.qty},0)}
+function cartSub(){return cart.reduce(function(t,i){var p=PRODUCTS.filter(function(x){return x.id===i.id})[0];return t+priceOf(p)*i.qty},0)}
 function updateCo(){
  if(coDone)return;
  var s=$('#cosum');if(!cart.length){if(s)renderCheckout();return}if(!s)return;
  var cf=document.querySelector('#coform [name=city]'),sub=cartSub(),dc=discOf(sub),fee=sub-dc>3500?0:shipFee(cf?cf.value:'');
  var h='<h2 style="font-family:var(--serif);font-weight:400;font-size:1.5rem;margin-bottom:10px">your order</h2>';
- cart.forEach(function(i){var p=PRODUCTS.filter(function(x){return x.id===i.id})[0];h+='<div class="corow"><span>'+i.qty+' x '+esc(p.name)+' <small style="color:var(--muted)">('+esc(i.color)+', '+esc(i.size)+')</small></span><b>'+money(p.price*i.qty)+'</b></div>'});
+ cart.forEach(function(i){var p=PRODUCTS.filter(function(x){return x.id===i.id})[0];h+='<div class="corow"><span>'+i.qty+' x '+esc(p.name)+' <small style="color:var(--muted)">('+esc(i.color)+', '+esc(i.size)+')</small></span><b>'+(onSale(p)?'<s class="was">'+money(p.price*i.qty)+'</s>':'')+money(priceOf(p)*i.qty)+'</b></div>'});
  h+=''
  +'<div class="corow"><span>subtotal</span><b>'+money(sub)+'</b></div>'
  +'<div class="promo" style="margin-top:12px"><input id="pcode" placeholder="promo code" autocomplete="off" value="'+esc(co.t)+'"><button class="btn ghost" type="button" data-a="papply" style="padding:9px 16px;cursor:pointer">apply</button></div><div class="pmsg">'+esc(co.m)+'</div>'
@@ -976,7 +984,7 @@ function itemForm(p){
  return '<div class="ord adm" data-form'+(nw?'':' data-id="'+p.id+'"')+'><div class="agrid">'
  +fld('name','name',p.name)+fld('label (e.g. wrap one piece)','label',p.label)
  +'<label>type<select data-f="type">'+[['onepiece','one piece (women)'],['trunks','trunks (men)']].map(function(o){return '<option value="'+o[0]+'"'+(p.type===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'
- +fld('price (EGP)','price',p.price,'number')+fld('sizes (comma separated)','sizes',p.sizes.join(', '))
+ +fld('price (EGP)','price',p.price,'number')+fld('sale price (EGP) - empty = no discount','sale',p.sale||'','number')+fld('sizes (comma separated)','sizes',p.sizes.join(', '))
  +fld('colors (names only, comma separated)','colors',p.colors.map(function(c){return c[0]}).join(', '))
  +'<div class="wide"><span class="lbl" style="display:block">photos for each color</span><div id="aph">'+phHtml(p.colors.map(function(c){return c[0]}))+'</div><input id="afile" type="file" accept="image/*" multiple hidden>'
  +'<p style="color:var(--muted);font-size:.82rem;margin-top:10px">type your colors above, then add photos under each one. the first photo of a color is its main photo. a color with no photos shows the photos of the first color that has some. up to 8 photos per color.</p></div>'
@@ -999,7 +1007,7 @@ function renderAdmin(){
  if(atab==='items'){
   h+='<div class="cta" style="justify-content:flex-start;margin-bottom:18px"><a class="btn" href="#admin-new">+ add new item</a></div>';
   PRODUCTS.forEach(function(p){
-   h+='<div class="prow" data-id="'+p.id+'"><span><b>'+esc(p.name)+'</b> &middot; '+esc(p.label)+' &middot; '+money(p.price)+' &middot; '+p.colors.map(function(c){return esc(c[0])}).join(', ')+'</span><span class="arow" style="margin:0"><a class="btn ghost" href="#admin-item-'+p.id+'">edit</a><button class="btn ghost" data-a="del" type="button">remove</button></span></div>';
+   h+='<div class="prow" data-id="'+p.id+'"><span><b>'+esc(p.name)+'</b> &middot; '+esc(p.label)+' &middot; '+priceHtml(p)+' &middot; '+p.colors.map(function(c){return esc(c[0])}).join(', ')+'</span><span class="arow" style="margin:0"><a class="btn ghost" href="#admin-item-'+p.id+'">edit</a><button class="btn ghost" data-a="del" type="button">remove</button></span></div>';
   });
   if(!PRODUCTS.length)h+='<p class="noord">no items yet. add one above.</p>';
  }else if(atab==='orders'){
@@ -1151,6 +1159,8 @@ function readItem(c,ex){
  var price=Math.round(+g('price')),sizes=g('sizes').split(',').map(function(s){return s.trim()}).filter(Boolean),colors=[];
  if(!g('name'))return 'please enter a name.';
  if(g('price')===''||!(price>=0))return 'please enter a valid price.';
+ var sale=Math.round(+g('sale'))||0;
+ if(g('sale')!==''&&!(sale>0&&sale<price))return 'the sale price must be above 0 and lower than the price.';
  if(!sizes.length)return 'add at least one size.';
  var names=g('colors').split(',').map(function(s){return s.trim()}).filter(Boolean);
  for(var i=0;i<names.length;i++){
@@ -1159,7 +1169,7 @@ function readItem(c,ex){
   colors.push([names[i],hx,(adImgs[names[i].toLowerCase()]||[]).slice()]);
  }
  if(!colors.length)return 'add at least one color.';
- return {name:g('name'),label:g('label'),type:g('type'),price:price,sizes:sizes,colors:colors,bg:ex?ex.bg:'#cfe8f0',imgs:[],img:'',desc:g('desc'),details:g('details').split(/\r?\n/).map(function(s){return s.trim()}).filter(Boolean),best:g('best')};
+ return {name:g('name'),label:g('label'),type:g('type'),price:price,sale:sale,sizes:sizes,colors:colors,bg:ex?ex.bg:'#cfe8f0',imgs:[],img:'',desc:g('desc'),details:g('details').split(/\r?\n/).map(function(s){return s.trim()}).filter(Boolean),best:g('best')};
 }
 function sure(b){if(b.dataset.s)return true;var o=b.textContent;b.dataset.s=1;b.textContent='sure? click again';setTimeout(function(){delete b.dataset.s;b.textContent=o},3000);return false}
 $('#adminbox').addEventListener('click',async function(e){
@@ -1225,10 +1235,10 @@ function drawPdp(p){
  ps={c:0,i:0,size:p.sizes[1]||p.sizes[0],q:1};
  var inf=[p.desc||'',p.details||[]];
  var more=PRODUCTS.filter(function(x){return x.id!==p.id}).sort(function(a,b){return (grp(b)===grp(p))-(grp(a)===grp(p))}).slice(0,3).map(function(x){
-  return '<a class="card" href="#product-'+x.id+'"><div class="thumb" style="background-color:'+x.bg+'">'+pic(x,0)+'</div><h3>'+x.name+'</h3><div class="meta"><span>'+x.label+'</span><b>'+money(x.price)+'</b></div></a>'}).join('');
+  return '<a class="card" href="#product-'+x.id+'"><div class="thumb" style="background-color:'+x.bg+'">'+pic(x,0)+saleTag(x)+'</div><h3>'+x.name+'</h3><div class="meta"><span>'+x.label+'</span><b>'+priceHtml(x)+'</b></div></a>'}).join('');
  $('#pdp').innerHTML='<div class="wrap"><a class="back" href="#'+grp(p)+'">&larr; back to '+(grp(p)==='men'?"men's":"women's")+'</a><div class="pgrid">'
  +'<div><div class="stage" id="pstage" style="background-color:'+p.bg+'">'+pic(p,0,0)+'</div><div id="pthw">'+thumbsHtml(p,0)+'</div></div>'
- +'<div><p class="eyebrow">'+p.label+'</p><h1>'+p.name+'</h1><p class="pprice">'+money(p.price)+'</p><p style="color:var(--muted)">'+inf[0]+'</p>'
+ +'<div><p class="eyebrow">'+p.label+'</p><h1>'+p.name+'</h1><p class="pprice">'+priceHtml(p)+'</p><p style="color:var(--muted)">'+inf[0]+'</p>'
  +'<p class="lbl">color: <span id="pcn">'+p.colors[0][0]+'</span></p><div class="sws" id="psw">'+p.colors.map(function(c,i){return '<button class="sw" data-c="'+i+'" style="background:'+c[1]+'" aria-label="'+c[0]+'" aria-pressed="'+(i===0)+'"></button>'}).join('')+'</div>'
  +'<p class="lbl">size</p><div class="szs" id="psz">'+p.sizes.map(function(z){return '<button class="sz" aria-pressed="'+(z===ps.size)+'">'+z+'</button>'}).join('')+'</div>'
  +'<div class="qrow"><button data-q="-1" aria-label="Less">&minus;</button><b id="pq">1</b><button data-q="1" aria-label="More">+</button></div>'
