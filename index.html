@@ -540,7 +540,7 @@ $('#items').addEventListener('click',function(e){
 });
 
 /* contact */
-var CONTACT_EMAIL='support.riva@gmail.com';
+var CONTACT_EMAIL='shipping.riva@gmail.com';
 /* OPTIONAL EMAIL ALERTS: paste a free Web3Forms access key (web3forms.com) to also get each order and message by email. */
 var ORDER_KEY='';
 /* SUPABASE: paste your Project URL and anon public key (Project Settings > API). These two are safe to be public. */
@@ -641,8 +641,8 @@ document.addEventListener('click',function(e){
 
 /* accounts: Supabase auth */
 function me(){return CU}
-/* admin usernames map to real Supabase accounts: tayem -> support.riva+tayem@gmail.com */
-function adminEmail(u){u=String(u).trim().toLowerCase();if(u.indexOf('@')>-1)return u;var a=CONTACT_EMAIL.split('@');return a[0]+'+'+u.replace(/[^a-z0-9._-]/g,'')+'@'+a[1]}
+/* admin usernames map to real Supabase login accounts (not shown on the site) */
+function adminEmail(u){u=String(u).trim().toLowerCase();if(u.indexOf('@')>-1)return u;var a=['support'+'.riva','gmail.com'];return a[0]+'+'+u.replace(/[^a-z0-9._-]/g,'')+'@'+a[1]}
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 async function refreshUser(){
  CU=null;isAdmin=false;
@@ -747,8 +747,17 @@ $('#acctbox').addEventListener('click',function(e){
 
 /* misc */
 $('#burger').addEventListener('click',function(){$('#menu').classList.toggle('open')});
-$('#form').addEventListener('submit',function(e){
- e.preventDefault();var em=e.target.querySelector('input').value;sendMsg('newsletter','',em,'newsletter','');$('#thanks').textContent='thank you! a sea note is on its way.';e.target.reset();
+$('#form').addEventListener('submit',async function(e){
+ e.preventDefault();
+ var f=e.target,em=f.querySelector('input').value.trim(),btn=f.querySelector('button'),out=$('#thanks');
+ if(!sb){out.textContent='sign up is not available right now.';return}
+ btn.disabled=true;
+ var r;try{r=await sb.rpc('subscribe',{p_email:em})}catch(x){r={error:x}}
+ btn.disabled=false;
+ if(r.error){out.textContent='could not sign you up. please try again.';return}
+ out.textContent="you're in! use code WELCOME10 for 10% off your first order.";
+ f.reset();
+ sb.functions.invoke('sea-notes',{body:{action:'welcome',email:em}}).catch(function(){});
 });
 document.querySelectorAll('.soon').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();toast('coming soon')})});
 document.querySelectorAll('#menu a').forEach(function(a){a.addEventListener('click',function(){$('#menu').classList.remove('open')})});
@@ -854,7 +863,7 @@ $('#cobox').addEventListener('submit',async function(e){
  if(sb){
   var r;
   try{r=await sb.rpc('place_order',{p_items:cart.map(function(i){return {id:i.id,color:i.color,size:i.size,qty:i.qty}}),p_ship:ship,p_promo:co.p?co.p.code:''})}catch(x){r={error:x}}
-  if(r.error||!r.data){if(btn){btn.disabled=false;btn.textContent='place order'}var em=String((r.error&&r.error.message)||'');toast(/item unavailable/.test(em)?'an item in your bag is no longer available. please remove it and try again.':/bad city/.test(em)?'please choose your city from the list.':'could not place your order. please check your details and try again.');return}
+  if(r.error||!r.data){if(btn){btn.disabled=false;btn.textContent='place order'}var em=String((r.error&&r.error.message)||'');toast(/promo used/.test(em)?'this code was already used, or is for first orders only. clear the promo box and try again.':/item unavailable/.test(em)?'an item in your bag is no longer available. please remove it and try again.':/bad city/.test(em)?'please choose your city from the list.':'could not place your order. please check your details and try again.');return}
   no=r.data.no;total=r.data.total;items=r.data.items;fee=r.data.shipping||0;
  }else{
   if(btn){btn.disabled=false;btn.textContent='place order'}
@@ -906,7 +915,7 @@ function renderAdmin(){
   b.innerHTML='<a class="back" href="#admin">&larr; back to items</a><p class="eyebrow">admin</p><h1 class="ptitle">'+(p?'edit item':'add new item')+'</h1>'+itemForm(p);return;
  }
  var h='<p class="eyebrow">admin</p><h1 class="ptitle">hello, '+esc(admin())+'</h1><div class="cta" style="justify-content:flex-start"><a class="btn ghost" href="#home">view store</a><button class="btn ghost" id="alogout" type="button">log out</button></div>'
- +'<div class="tabs" style="margin-top:30px"><button class="tab" data-at="items" aria-pressed="'+(atab==='items')+'">items</button><button class="tab" data-at="orders" aria-pressed="'+(atab==='orders')+'">orders</button><button class="tab" data-at="promos" aria-pressed="'+(atab==='promos')+'">promo codes</button><button class="tab" data-at="finance" aria-pressed="'+(atab==='finance')+'">finance</button><button class="tab" data-at="inbox" aria-pressed="'+(atab==='inbox')+'">inbox</button></div>';
+ +'<div class="tabs" style="margin-top:30px"><button class="tab" data-at="items" aria-pressed="'+(atab==='items')+'">items</button><button class="tab" data-at="orders" aria-pressed="'+(atab==='orders')+'">orders</button><button class="tab" data-at="promos" aria-pressed="'+(atab==='promos')+'">promo codes</button><button class="tab" data-at="finance" aria-pressed="'+(atab==='finance')+'">finance</button><button class="tab" data-at="inbox" aria-pressed="'+(atab==='inbox')+'">inbox</button><button class="tab" data-at="subs" aria-pressed="'+(atab==='subs')+'">sea notes</button></div>';
  if(atab==='items'){
   h+='<div class="cta" style="justify-content:flex-start;margin-bottom:18px"><a class="btn" href="#admin-new">+ add new item</a></div>';
   PRODUCTS.forEach(function(p){
@@ -919,6 +928,8 @@ function renderAdmin(){
   h+='<div id="apromo"><p class="noord">loading...</p></div>';setTimeout(adminPromos,0);
  }else if(atab==='finance'){
   h+='<div id="afin"><p class="noord">loading...</p></div>';setTimeout(adminFinance,0);
+ }else if(atab==='subs'){
+  h+='<div id="asubs"><p class="noord">loading...</p></div>';setTimeout(adminSubs,0);
  }else if(atab==='inbox'){
   h+='<div id="ainbox"><p class="noord">loading...</p></div>';setTimeout(adminInbox,0);
  }
@@ -945,9 +956,10 @@ async function adminPromos(){
  var h='<div class="ord adm"><div class="agrid">'
  +'<label>code<input id="pc-code" placeholder="e.g. SUMMER10" autocapitalize="characters" autocomplete="off"></label>'
  +'<label>type<select id="pc-type"><option value="percent">percent off (%)</option><option value="fixed">fixed amount off (EGP)</option></select></label>'
- +'<label>value<input id="pc-val" type="number" min="1" placeholder="10"></label></div>'
+ +'<label>value<input id="pc-val" type="number" min="1" placeholder="10"></label>'
+ +'<label>how often<select id="pc-once"><option value="">every time</option><option value="1">one time per customer</option></select></label></div>'
  +'<div class="arow"><button class="btn" data-a="padd" type="button">add promo code</button></div></div>';
- h+=r.data.map(function(x){return '<div class="prow'+(x.active?'':' off')+'" data-code="'+esc(x.code)+'"><span><b>'+esc(x.code)+'</b> &middot; '+(x.type==='percent'?x.value+'% off':money(x.value)+' off')+' &middot; '+(x.active?'active':'turned off')+'</span><span class="arow" style="margin:0"><button class="btn ghost" data-a="ptog" type="button">'+(x.active?'turn off':'turn on')+'</button><button class="btn ghost" data-a="pdel" type="button">remove</button></span></div>'}).join('');
+ h+=r.data.map(function(x){return '<div class="prow'+(x.active?'':' off')+'" data-code="'+esc(x.code)+'"><span><b>'+esc(x.code)+'</b> &middot; '+(x.type==='percent'?x.value+'% off':money(x.value)+' off')+' &middot; '+(x.once?'one time per customer':'every time')+' &middot; '+(x.active?'active':'turned off')+'</span><span class="arow" style="margin:0"><button class="btn ghost" data-a="ptog" type="button">'+(x.active?'turn off':'turn on')+'</button><button class="btn ghost" data-a="pdel" type="button">remove</button></span></div>'}).join('');
  if(!r.data.length)h+='<p class="noord" style="margin-top:14px">no promo codes yet. add one above.</p>';
  box.innerHTML=h;
 }
@@ -1057,7 +1069,7 @@ $('#adminbox').addEventListener('click',async function(e){
   var pcode=cl($('#pc-code').value.trim().toUpperCase()),pty=$('#pc-type').value,pval=Math.round(+$('#pc-val').value);
   if(!/^[A-Z0-9_-]{3,20}$/.test(pcode)){toast('code: 3 to 20 letters or numbers, no spaces');return}
   if(!(pval>0)||(pty==='percent'&&pval>100)){toast(pty==='percent'?'percent must be between 1 and 100':'enter an amount above 0');return}
-  b.disabled=true;var pr=await sb.from('promos').insert({code:pcode,type:pty,value:pval,active:true});b.disabled=false;
+  b.disabled=true;var pr=await sb.from('promos').insert({code:pcode,type:pty,value:pval,active:true,once:!!$('#pc-once').value});b.disabled=false;
   if(pr.error){toast(/duplicate|unique/i.test(pr.error.message)?'that code already exists':'could not add the code');return}
   toast(pcode+' added');adminPromos();
  }else if(a==='ptog'){
@@ -1508,6 +1520,26 @@ void main(){
  cv.addEventListener('webglcontextrestored',function(){if(build())start()});
  start();
 }
+
+async function adminSubs(){
+ var box=$('#asubs');if(!box)return;
+ var r=await sb.from('subscribers').select('email,created_at',{count:'exact'}).order('created_at',{ascending:false}).limit(300);
+ if(r.error){box.innerHTML='<p class="noord">could not load subscribers.</p>';return}
+ box.innerHTML='<div class="ord adm"><div class="agrid"><label class="wide">subject<input id="sn-sub"></label><label class="wide">message<textarea id="sn-text"></textarea></label></div>'
+ +'<div class="arow"><button class="btn ghost" data-sn="test" type="button">send test to me</button><button class="btn" data-sn="all" type="button">send to subscribers</button></div></div>'
+ +'<p class="noord">'+r.count+' subscriber(s)</p>'
+ +r.data.map(function(s){return '<div class="prow"><span>'+esc(s.email)+'</span><small>'+new Date(s.created_at).toLocaleDateString('en-GB')+'</small></div>'}).join('');
+}
+$('#adminbox').addEventListener('click',async function(e){
+ var b=e.target.closest('[data-sn]');if(!b)return;
+ var test=b.dataset.sn==='test',subject=$('#sn-sub').value.trim(),text=$('#sn-text').value.trim();
+ if(!subject||!text){toast('write a subject and a message');return}
+ if(!test&&!sure(b))return;
+ b.disabled=true;toast('sending...');
+ var r;try{r=await sb.functions.invoke('sea-notes',{body:{action:'send',subject:subject,text:text,test:test}})}catch(x){r={error:x}}
+ b.disabled=false;
+ toast(r.error?'could not send. check the function logs.':'sent '+r.data.sent+' of '+r.data.total);
+});
 
 initOcean();
 (async function(){
