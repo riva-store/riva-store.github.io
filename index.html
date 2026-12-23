@@ -180,13 +180,6 @@ nav ul a[aria-current="page"]{color:var(--accent);text-decoration:underline dash
 .psub{color:var(--muted);max-width:480px;margin-bottom:26px}
 .page.shop,#page-women .shop,#page-men .shop{padding:50px 0 80px}
 .hero .wrap{position:relative;z-index:1}
-.seavid{position:absolute;inset:0;z-index:0;overflow:hidden;container-type:size;pointer-events:none;opacity:0;transition:opacity 1.2s}
-.seavid.on{opacity:1}
-.seavid iframe{position:absolute;left:50%;top:50%;border:0;width:100%;width:max(100cqw,177.78cqh);height:calc(max(56.25cqw,100cqh) + 400px);transform:translate(-50%,-50%) scale(1.12)}
-.seavid::after{content:"";position:absolute;inset:0}
-.tod-sunrise .seavid::after{background:rgba(255,150,140,.18)}
-.tod-sunset .seavid::after{background:rgba(120,45,30,.3)}
-.tod-night .seavid::after{background:rgba(3,14,40,.6)}
 .hero.sv-dark::after{background:radial-gradient(ellipse 85% 46% at 50% 55%,rgba(3,14,24,.62) 0,rgba(3,14,24,.45) 55%,transparent 100%)}
 .hero.tod-sunrise{background:linear-gradient(#8fa8d8 0,#ffc4b0 30%,#5d9cb8 31%,#a9d3da 62%,#e3bf94 66%,#e3bf94 100%)}
 .hero.tod-sunset{background:linear-gradient(#3b3f7c 0,#ff9a55 30%,#2f5f80 31%,#7a8fa0 62%,#b98d68 66%,#b98d68 100%)}
@@ -348,7 +341,7 @@ dialog[open]{position:fixed;inset:0;margin:auto;height:fit-content;max-height:90
 
 <main id="top">
 <div id="page-home" class="page">
-<section class="hero"><canvas class="ocean" id="ocean" aria-hidden="true"></canvas><div class="seavid" id="seavid" aria-hidden="true"></div><div class="wrap">
+<section class="hero"><canvas class="ocean" id="ocean" aria-hidden="true"></canvas><div class="wrap">
   <svg class="bow pop" viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 20C22 4 4 6 6 18c2 12 20 6 26 2zM32 20c10-16 28-14 26-2-2 12-20 6-26 2z"/><circle cx="32" cy="20" r="3" fill="currentColor"/><path d="M30 24 24 38M34 24l6 14"/></svg>
   <p class="eyebrow pop">summer collection</p>
   <h1><span class="w pop">made</span> <span class="w pop">for</span> <span class="w pop">the</span><br><em><span class="w pop">salty</span> <span class="w pop">hours.</span></em></h1>
@@ -2045,28 +2038,6 @@ svg.addEventListener('pointerdown',function(e){drag=e.target.id==='czimg'?'img':
 svg.addEventListener('pointermove',function(e){if(!drag)return;var p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());pos[drag]=[p.x,p.y];draw()});
 svg.addEventListener('pointerup',function(){drag=''});svg.addEventListener('pointercancel',function(){drag=''});
 draw();
-})();
-</script>
-<script>
-/* front page video. To change it, paste another YouTube video id. The drawn sea stays underneath as a backup.
-   Open the site with ?sea=test to see the player and any message from YouTube. */
-(function(){
- var SEA_VIDEO='_BMi3usEwi8',box=document.getElementById('seavid');
- if(!box||!SEA_VIDEO)return;
- var test=/[?&]sea=test/.test(location.search),f=document.createElement('iframe'),timer,n=0;
- f.title='sea video';f.tabIndex=-1;f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';
- f.src='https://www.youtube.com/embed/'+SEA_VIDEO+'?autoplay=1&mute=1&controls='+(test?1:0)+'&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1&origin='+encodeURIComponent(location.origin);
- function send(m){m.id='sea';m.channel='widget';f.contentWindow.postMessage(JSON.stringify(m),'*')}
- addEventListener('message',function(e){
-  if(e.source!==f.contentWindow)return;
-  var d;try{d=JSON.parse(e.data)}catch(x){return}
-  if(d.event==='onError'){if(!test)box.classList.remove('on');return}
-  if(d.event==='onReady'||d.event==='initialDelivery'){send({event:'command',func:'mute',args:[]});send({event:'command',func:'playVideo',args:[]})}
-  if((d.info&&d.info.playerState===1)||(d.event==='onStateChange'&&d.info===1)){clearInterval(timer);box.classList.add('on')}
- });
- f.onload=function(){clearInterval(timer);timer=setInterval(function(){if(++n>60)clearInterval(timer);send({event:'listening'})},500)};
- if(test){box.classList.add('on');box.style.cssText='z-index:5;pointer-events:auto'}
- box.appendChild(f);
 })();
 </script>
 </body>
