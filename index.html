@@ -180,6 +180,10 @@ nav ul a[aria-current="page"]{color:var(--accent);text-decoration:underline dash
 .psub{color:var(--muted);max-width:480px;margin-bottom:26px}
 .page.shop,#page-women .shop,#page-men .shop{padding:50px 0 80px}
 .hero .wrap{position:relative;z-index:1}
+.seavid{position:absolute;inset:0;z-index:0;overflow:hidden;container-type:size;pointer-events:none;opacity:0;transition:opacity 1.2s}
+.seavid.on{opacity:1}
+.seavid iframe{position:absolute;left:50%;top:50%;border:0;width:max(100cqw,177.78cqh);height:max(56.25cqw,100cqh);transform:translate(-50%,-50%) scale(1.2)}
+.seavid.on::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 30%,transparent)}
 .deco{position:absolute;z-index:1;width:clamp(90px,13vw,180px);pointer-events:none}
 .deco svg,.cd svg{width:100%;display:block}
 .fl{transform:rotate(var(--r0,0deg));animation:fl 5.5s ease-in-out infinite;animation-delay:var(--dl,0s)}
@@ -335,7 +339,7 @@ dialog[open]{position:fixed;inset:0;margin:auto;height:fit-content;max-height:90
 
 <main id="top">
 <div id="page-home" class="page">
-<section class="hero"><canvas class="ocean" id="ocean" aria-hidden="true"></canvas><div class="wrap">
+<section class="hero"><canvas class="ocean" id="ocean" aria-hidden="true"></canvas><div class="seavid" id="seavid" aria-hidden="true"></div><div class="wrap">
   <svg class="bow pop" viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 20C22 4 4 6 6 18c2 12 20 6 26 2zM32 20c10-16 28-14 26-2-2 12-20 6-26 2z"/><circle cx="32" cy="20" r="3" fill="currentColor"/><path d="M30 24 24 38M34 24l6 14"/></svg>
   <p class="eyebrow pop">summer collection</p>
   <h1><span class="w pop">made</span> <span class="w pop">for</span> <span class="w pop">the</span><br><em><span class="w pop">salty</span> <span class="w pop">hours.</span></em></h1>
@@ -2019,6 +2023,26 @@ svg.addEventListener('pointerdown',function(e){drag=e.target.id==='czimg'?'img':
 svg.addEventListener('pointermove',function(e){if(!drag)return;var p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());pos[drag]=[p.x,p.y];draw()});
 svg.addEventListener('pointerup',function(){drag=''});svg.addEventListener('pointercancel',function(){drag=''});
 draw();
+})();
+</script>
+<script>
+/* 24 hour sea video on the front page. To change it, paste another YouTube video id here ('' = drawn sea only) */
+(function(){
+ var SEA_VIDEO='gmkdXy2lNhU',box=document.getElementById('seavid'),c=navigator.connection;
+ if(!SEA_VIDEO||!box||(c&&c.saveData)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ var f=document.createElement('iframe'),timer;
+ f.title='live sea video';f.tabIndex=-1;f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';
+ f.src='https://www.youtube-nocookie.com/embed/'+SEA_VIDEO+'?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1';
+ addEventListener('message',function(e){
+  if(e.source!==f.contentWindow)return;
+  var d;try{d=JSON.parse(e.data)}catch(x){return}
+  if(d.event==='onError'){box.classList.remove('on');return}
+  var st=d.info&&d.info.playerState;
+  if(st===1){clearInterval(timer);box.classList.add('on')}
+  else if(st===0)box.classList.remove('on');
+ });
+ f.onload=function(){var n=0;timer=setInterval(function(){if(++n>40)clearInterval(timer);f.contentWindow.postMessage('{"event":"listening","id":"sea"}','*')},500)};
+ box.appendChild(f);
 })();
 </script>
 </body>
