@@ -306,6 +306,7 @@ img,svg{max-width:100%}
  .sz{padding:10px 18px}.rm{padding:6px 0}.burger{padding:6px 8px}
  nav ul a{padding:16px 20px}
 }
+dialog[open]{position:fixed;inset:0;margin:auto;height:fit-content;max-height:90vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -537,18 +538,19 @@ function markCard(card){
  soonBtns(card,null,out,function(){remindForm(p)});
 }
 async function remindForm(p,color,size){
- if(!me()){toast('log in first to get an alert');openAuth('login');return}
+ if(!me()){openAuth('login');var note=document.createElement('p');note.setAttribute('role','alert');note.style.cssText='background:#b3452f;color:#fff;font-weight:700;font-size:1.05rem;text-align:center;padding:14px;border-radius:10px;margin:0 0 14px';note.textContent='please log in or create an account first, then press alert me when restocked.';var f=document.querySelector('#aform');f.insertBefore(note,f.firstChild);return}
  var u=me(),phone=u.phone;
  if(!phone){try{var o=await sb.from('orders').select('phone').eq('user_id',u.id).order('created_at',{ascending:false}).limit(1);phone=o.data&&o.data[0]&&o.data[0].phone}catch(e){}}
  var list=[];p.colors.forEach(function(c){p.sizes.forEach(function(z){if(variantOut(p,c[0],z))list.push([c[0],z])})});
  var d=document.createElement('dialog');d.className='cform';d.style.cssText='max-width:380px;width:90%;padding:20px';
- d.innerHTML='<h3>alert me when restocked</h3><label>color and size<select id="rv">'+list.map(function(v,i){return '<option value="'+i+'"'+(v[0]===color&&v[1]===size?' selected':'')+'>'+esc(v[0]+' / '+v[1])+'</option>'}).join('')+'</select></label><label>alert me by<select id="rm"><option value="email">email</option><option value="whatsapp">whatsapp</option></select></label>'+(phone?'':'<label id="rpl" style="display:none">your account has no phone number yet. add it once<input id="rc" type="tel" maxlength="20"></label>')+'<button type="button" class="btn" id="rs">alert me</button> <button type="button" class="btn ghost" id="rx">close</button><p id="re" role="alert"></p>';
+ d.innerHTML='<h3>alert me when restocked</h3><label>color and size<select id="rv">'+list.map(function(v,i){return '<option value="'+i+'"'+(v[0]===color&&v[1]===size?' selected':'')+'>'+esc(v[0]+' / '+v[1])+'</option>'}).join('')+'</select></label><p>alert me by</p><div id="rm" style="display:flex;gap:10px;margin-bottom:14px"><button type="button" class="btn" data-v="email" aria-pressed="true" style="flex:1">email</button><button type="button" class="btn ghost" data-v="whatsapp" aria-pressed="false" style="flex:1">whatsapp</button></div>'+(phone?'':'<label id="rpl" style="display:none">your account has no phone number yet. add it once<input id="rc" type="tel" maxlength="20"></label>')+'<button type="button" class="btn" id="rs">alert me</button> <button type="button" class="btn ghost" id="rx">close</button><p id="re" role="alert"></p>';
  document.body.appendChild(d);d.showModal();
  var q=function(i){return d.querySelector('#'+i)};
  d.onclose=function(){d.remove()};q('rx').onclick=function(){d.close()};
- q('rm').onchange=function(){if(q('rpl'))q('rpl').style.display=this.value==='whatsapp'?'':'none'};
+ var way='email';
+ q('rm').onclick=function(e){var t=e.target.closest('[data-v]');if(!t)return;way=t.dataset.v;this.querySelectorAll('button').forEach(function(x){var on=x===t;x.className=on?'btn':'btn ghost';x.setAttribute('aria-pressed',on)});if(q('rpl'))q('rpl').style.display=way==='whatsapp'?'':'none'};
  q('rs').onclick=async function(){
-  var m=q('rm').value,v=list[+q('rv').value],c=m==='email'?u.email:phone;
+  var m=way,v=list[+q('rv').value],c=m==='email'?u.email:phone;
   if(!c){c=q('rc').value.trim();if(!/^\+?[\d\s-]{8,20}$/.test(c)){q('re').textContent='please check your number';return}}
   this.disabled=true;
   var r=await sb.from('restock_requests').insert({product_id:p.id,name:u.name.slice(0,100),method:m,contact:c,color:v[0],size:v[1]});
