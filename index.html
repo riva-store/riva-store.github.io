@@ -408,7 +408,7 @@ dialog[open]{position:fixed;inset:0;margin:auto;height:fit-content;max-height:90
   <div class="wrap">
     <div class="cols">
       <div><div class="logo">Riva.</div><p style="opacity:.7;margin-top:8px;max-width:240px">Swimwear for salty hair and slow afternoons.</p><a href="#admin" id="adminlink" class="fadm">admin login</a></div>
-      <div><h4>shop</h4><ul><li><a href="#women">one pieces</a></li><li><a href="#men">men's trunks</a></li></ul></div>
+      <div><h4>shop</h4><ul><li><a href="#women">one pieces</a></li><li><a href="#men">men's swimwear</a></li></ul></div>
       <div><h4>help</h4><ul><li><a href="#contact">contact us</a></li><li><a href="#top" class="soon">size guide</a></li><li><a href="#track">track order</a></li><li><a href="#shipping">shipping</a></li><li><a href="#returns">returns</a></li></ul></div>
       <div><h4>follow</h4><ul><li><a href="#top" class="soon">instagram</a></li><li><a href="#top" class="soon">tiktok</a></li></ul></div>
     </div>
@@ -1924,10 +1924,11 @@ var G={
  one:{d:'M96 34 Q101 30 108 34 Q112 92 150 108 Q188 92 192 34 Q199 30 204 34 Q206 100 224 122 Q212 160 206 192 Q204 222 222 252 Q232 270 233 280 Q192 298 170 368 Q150 376 130 368 Q108 298 67 280 Q68 270 78 252 Q96 222 94 192 Q88 160 76 122 Q94 100 96 34 Z',
   trim:'M108 34 Q112 92 150 108 Q188 92 192 34 M76 122 Q94 100 96 34 M204 34 Q206 100 224 122 M67 280 Q108 298 130 368 M233 280 Q192 298 170 368',
   seam:'M112 118 Q104 190 118 250 Q132 310 138 362 M188 118 Q196 190 182 250 Q168 310 162 362 M96 196 Q150 210 204 196',y:185},
- trunks:{d:'M76 84 Q150 74 224 84 L232 124 Q246 220 263 312 Q218 334 170 330 Q160 270 150 224 Q140 270 130 330 Q82 334 37 312 Q54 220 68 124 Z',
-  trim:'M70 112 Q150 102 230 112 M40 300 Q85 320 132 317 M260 300 Q215 320 168 317',
-  seam:'M150 108 L150 224 M84 126 Q92 170 66 196 M216 126 Q208 170 234 196 M95 230 Q110 260 100 300 M205 230 Q190 260 200 300',y:200,
-  cord:'M146 104 Q134 130 138 158 M154 104 Q168 128 162 164'}
+ trunks:{d:'M80 106 Q150 94 220 98 L225 134 Q244 205 252 306 Q212 326 164 318 Q157 272 150 238 Q142 272 134 320 Q90 332 47 312 Q55 210 75 140 Z',
+  trim:'M76 134 Q150 124 224 130 M50 304 Q90 322 133 312 M165 311 Q212 318 250 298',
+  seam:'M150 138 L150 238 M82 146 Q92 190 62 232 M217 142 Q210 188 240 228',y:225,
+  gather:'M88 108 l1 24 M99 106 l-1 25 M110 104 l2 24 M122 103 l-1 24 M134 102 l1 23 M166 101 l-1 23 M178 100 l1 24 M190 100 l-1 23 M202 99 l1 24 M212 99 l-1 24 M112 150 Q128 200 104 260 M186 146 Q176 205 206 270 M140 170 Q132 215 142 232',
+  cord:'M148 120 C128 102 112 122 130 128 Q142 130 149 121 C168 102 188 120 170 129 Q158 131 149 121 M147 123 Q136 148 140 182 M152 123 Q165 145 158 190 M140 182 l0 9 M158 190 l-1 9'}
 };
 var type='one',color='#25506e',tcol='#ffffff',target='item',img='',size=80,tsize=26,pos={img:[150,185],txt:[150,240]};
 var cols=['#ffffff','#e6e6e6','#bdbdbd','#8f8f8f','#616161','#333333','#000000','#f3e5d0','#d9c2a0','#a67c52','#6b4a2f','#0b2a3d'];
@@ -1937,8 +1938,8 @@ box.style.maxWidth='1000px';
 box.insertAdjacentHTML('beforeend','<style>#cz{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;margin:20px 0;align-items:start}#cz>div{display:grid;gap:14px;min-width:0}@media(max-width:700px){#cz{grid-template-columns:1fr}}#czcol{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}#czcol button{aspect-ratio:1;border:1px solid #0003;border-radius:4px;cursor:pointer;padding:0}</style>'
 +'<div id="cz"><div><svg id="czsvg" viewBox="20 10 260 390" style="width:100%;touch-action:none;background:radial-gradient(circle at 50% 35%,#fff,#dfe9ee);border-radius:16px"><defs><clipPath id="czclip"><path id="czcp"/></clipPath><linearGradient id="czsh"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".22" stop-color="#000" stop-opacity=".08"/><stop offset=".4" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".48"/></linearGradient><linearGradient id="czv" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient><pattern id="czknit" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 0L3 3" stroke="#000" stroke-opacity=".12" stroke-width=".7"/></pattern><filter id="czblur"><feGaussianBlur stdDeviation="5"/></filter></defs>'
 +'<ellipse cx="150" cy="385" rx="90" ry="8" fill="#000" opacity=".15" filter="url(#czblur)"/><path id="czbody"/><g clip-path="url(#czclip)"><image id="czimg" preserveAspectRatio="xMidYMid meet" style="cursor:move"/><text id="cztxt" text-anchor="middle" dominant-baseline="middle" font-weight="700" style="cursor:move;user-select:none"></text><g style="pointer-events:none"><path class="czf" fill="url(#czsh)"/><path class="czf" fill="url(#czv)"/><path class="czf" fill="url(#czknit)"/><g id="czfold" fill="none" stroke-linecap="round" filter="url(#czblur)"><path d="M100 150 Q150 172 200 150" stroke="#000" stroke-opacity=".18" stroke-width="7"/><path d="M110 235 Q135 275 128 320" stroke="#fff" stroke-opacity=".25" stroke-width="9"/><path d="M195 225 Q178 265 185 300" stroke="#000" stroke-opacity=".2" stroke-width="7"/></g></g></g>'
-+'<g fill="none" style="pointer-events:none" stroke-linecap="round"><path id="czedge" stroke="#000" stroke-opacity=".45" stroke-width="1.2"/><path id="cztrim" stroke="#000" stroke-opacity=".3" stroke-width="3.5"/><path id="czseam" stroke="#fff" stroke-opacity=".35" stroke-width=".9" stroke-dasharray="3 2"/><path id="czcord" stroke="#f4f1ea" stroke-width="3"/></g></svg></div>'
-+'<div><div style="display:flex;gap:10px"><button type="button" class="btn" data-t="one" style="flex:1">one piece</button><button type="button" class="btn ghost" data-t="trunks" style="flex:1">men\'s trunks</button></div>'
++'<g fill="none" style="pointer-events:none" stroke-linecap="round"><path id="czedge" stroke="#000" stroke-opacity=".45" stroke-width="1.2"/><path id="cztrim" stroke="#000" stroke-opacity=".3" stroke-width="3.5"/><path id="czseam" stroke="#fff" stroke-opacity=".35" stroke-width=".9" stroke-dasharray="3 2"/><path id="czgather" stroke="#000" stroke-opacity=".35" stroke-width="1.6"/><path id="czcord" stroke="#777" stroke-width="3"/></g></svg></div>'
++'<div><div style="display:flex;gap:10px"><button type="button" class="btn" data-t="one" style="flex:1">one piece</button><button type="button" class="btn ghost" data-t="trunks" style="flex:1">men\'s swimwear</button></div>'
 +'<div style="display:flex;gap:10px"><button type="button" class="btn" data-g="item" style="flex:1">item color</button><button type="button" class="btn ghost" data-g="text" style="flex:1">text color</button></div>'
 +'<div id="czcol">'+cols.map(function(c){return '<button type="button" data-c="'+c+'" aria-label="'+c+'" style="background:'+c+'"></button>'}).join('')+'</div><label>any color<input type="color" id="czpick" value="#25506e"></label>'
 +'<label>add text<input id="czword" maxlength="24"></label><label>font<select id="czfont"><option value="Arial">classic</option><option value="Georgia">elegant</option><option value="Impact">bold</option><option value="cursive">handwritten</option><option value="monospace">typewriter</option></select></label><label>text size<input type="range" id="cztsize" min="12" max="60" value="26"></label>'
@@ -1947,7 +1948,7 @@ var q=function(i){return document.getElementById(i)};
 function set(el,o){for(var k in o)el.setAttribute(k,o[k])}
 function draw(){
  var g=G[type];
- set(q('czbody'),{d:g.d,fill:color});set(q('czcp'),{d:g.d});set(q('czedge'),{d:g.d});set(q('cztrim'),{d:g.trim});set(q('czseam'),{d:g.seam});set(q('czcord'),{d:g.cord||''});
+ set(q('czbody'),{d:g.d,fill:color});set(q('czcp'),{d:g.d});set(q('czedge'),{d:g.d});set(q('cztrim'),{d:g.trim});set(q('czseam'),{d:g.seam});set(q('czcord'),{d:g.cord||''});set(q('czgather'),{d:g.gather||''});
  box.querySelectorAll('.czf').forEach(function(p){p.setAttribute('d',g.d)});
  var m=q('czimg');m.style.display=img?'':'none';if(img)set(m,{href:img,x:pos.img[0]-size/2,y:pos.img[1]-size/2,width:size,height:size});
  var t=q('cztxt');t.textContent=q('czword').value;set(t,{x:pos.txt[0],y:pos.txt[1],fill:tcol,'font-size':tsize,'font-family':q('czfont').value});
@@ -1956,7 +1957,7 @@ function pick(c){if(target==='item')color=c;else tcol=c;draw()}
 function mark(a,v){box.querySelectorAll('#cz ['+a+']').forEach(function(b){b.className=b.getAttribute(a)===v?'btn':'btn ghost'})}
 q('cz').addEventListener('click',function(e){
  var t=e.target.closest('[data-t]'),c=e.target.closest('[data-c]'),g=e.target.closest('[data-g]');
- if(t){type=t.dataset.t;pos={img:[150,G[type].y],txt:[150,G[type].y+(type==='one'?55:-55)]};mark('data-t',type);draw()}
+ if(t){type=t.dataset.t;if(type==='trunks'&&color==='#25506e')color='#1d1f1e';pos={img:[150,G[type].y],txt:[150,G[type].y+(type==='one'?55:-55)]};mark('data-t',type);draw()}
  if(g){target=g.dataset.g;mark('data-g',target)}
  if(c)pick(c.dataset.c);
  if(e.target.id==='czdel'){img='';q('czfile').value='';draw()}
