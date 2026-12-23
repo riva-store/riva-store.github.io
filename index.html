@@ -574,6 +574,37 @@ async function adminLow(){
  list.sort(function(x,y){return x[0]-y[0]});
  b.innerHTML=list.length?'<p>to restock, open the items tab and edit the item.</p><div style="overflow-x:auto"><table style="width:100%;text-align:left;border-spacing:8px"><tr><th>item</th><th>color</th><th>size</th><th>left</th></tr>'+list.map(function(r){return '<tr><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td><td><b style="color:#b3452f">'+(r[0]<1?'sold out':r[0])+'</b></td></tr>'}).join('')+'</table></div>':'<p class="noord">nothing is running low.</p>';
 }
+/* deleting accounts: orders stay in the sales records */
+function confirmDelete(text,run){
+ var d=document.createElement('dialog');d.className='cform';d.style.cssText='max-width:380px;width:90%;padding:20px';
+ d.innerHTML='<h3>delete account</h3><p></p><label>type delete to confirm<input autocomplete="off"></label><button type="button" class="btn" style="background:#b3452f">delete</button> <button type="button" class="btn ghost">cancel</button><p role="alert"></p>';
+ var p=d.querySelectorAll('p'),b=d.querySelectorAll('button'),i=d.querySelector('input');p[0].textContent=text;
+ document.body.appendChild(d);d.showModal();d.onclose=function(){d.remove()};b[1].onclick=function(){d.close()};
+ b[0].onclick=async function(){
+  if(i.value.trim().toLowerCase()!=='delete'){p[1].textContent='type the word delete first.';return}
+  b[0].disabled=true;var r=await run();
+  if(r.error){b[0].disabled=false;p[1].textContent='could not delete. '+r.error.message;return}
+  d.close();
+ };
+}
+function deleteMine(){
+ confirmDelete('this removes your account for good. orders you already placed are still processed and kept in our records.',async function(){
+  var r=await sb.rpc('delete_my_account');
+  if(!r.error){try{await sb.auth.signOut({scope:'local'})}catch(e){}CU=null;isAdmin=false;updateAuthUI();location.hash='home';route();toast('your account was deleted')}
+  return r;
+ });
+}
+async function adminAccounts(){
+ var r=await sb.rpc('admin_list_accounts'),b=$('#aacc');if(!b)return;
+ if(r.error){b.innerHTML='<p class="noord">could not load accounts.</p>';return}
+ b.innerHTML=r.data.length?'<div style="overflow-x:auto"><table style="width:100%;text-align:left;border-spacing:8px"><tr><th>name</th><th>email</th><th>joined</th><th></th></tr>'+r.data.map(function(u){return '<tr><td>'+esc(u.name||'')+'</td><td>'+esc(u.email||'')+'</td><td>'+esc(String(u.created_at).slice(0,10))+'</td><td><button type="button" class="btn ghost" data-del="'+esc(u.id)+'" data-mail="'+esc(u.email||'')+'">delete</button></td></tr>'}).join('')+'</table></div>':'<p class="noord">no customer accounts yet.</p>';
+}
+document.addEventListener('click',function(e){
+ var t=e.target.closest('[data-del]');if(!t)return;
+ confirmDelete('delete the account '+t.dataset.mail+'? this cannot be undone.',async function(){
+  var r=await sb.rpc('admin_delete_account',{p_id:t.dataset.del});if(!r.error){toast('account deleted');adminAccounts()}return r;
+ });
+});
 /* admin reminders */
 async function loadReminders(){var r=await sb.from('restock_requests').select('*').order('created_at').limit(1000);return r.error?null:r.data}
 function remProduct(x){return PRODUCTS.filter(function(p){return p.id==x.product_id})[0]}
@@ -866,7 +897,7 @@ function updateAuthUI(){
 $('#acct').addEventListener('click',function(){wantAdmin=false;if(me())location.hash='account';else openAuth('login')});
 async function renderAccount(){
  var u=me(),box=$('#acctbox');if(!u||!box)return;
- var h='<p class="eyebrow">my account</p><h1 class="ptitle">hello, '+esc(u.name.split(' ')[0])+'</h1><p class="psub">'+esc(u.email)+'</p><button class="btn ghost" id="logout" type="button">log out</button>'
+ var h='<p class="eyebrow">my account</p><h1 class="ptitle">hello, '+esc(u.name.split(' ')[0])+'</h1><p class="psub">'+esc(u.email)+'</p><button class="btn ghost" id="logout" type="button">log out</button> <button class="btn ghost" id="delacc" type="button" style="color:#b3452f">delete my account</button>'
  +'<h2 class="section-title" style="margin-top:50px">your orders</h2>';
  box.innerHTML=h+'<p class="noord">loading...</p>';
  var list=[];try{var r=await sb.from('orders').select('no,created_at,items,total,status').order('created_at',{ascending:false});list=r.data||[]}catch(e){}
@@ -878,6 +909,7 @@ async function renderAccount(){
  box.innerHTML=h;
 }
 $('#acctbox').addEventListener('click',function(e){
+ if(e.target.closest('#delacc')){deleteMine();return}
  if(e.target.closest('#logout')){logOut().then(function(){updateAuthUI();toast('you have been logged out');location.hash='home';route()})}
 });
 
@@ -1122,7 +1154,7 @@ function renderAdmin(){
   b.innerHTML='<a class="back" href="#admin">&larr; back to items</a><p class="eyebrow">admin</p><h1 class="ptitle">'+(p?'edit item':'add new item')+'</h1>'+itemForm(p);return;
  }
  var h='<p class="eyebrow">admin</p><h1 class="ptitle">hello, '+esc(admin())+'</h1><div class="cta" style="justify-content:flex-start"><a class="btn ghost" href="#home">view store</a><button class="btn ghost" id="alogout" type="button">log out</button></div>'
- +'<div class="tabs" style="margin-top:30px"><button class="tab" data-at="items" aria-pressed="'+(atab==='items')+'">items</button><button class="tab" data-at="orders" aria-pressed="'+(atab==='orders')+'">orders</button><button class="tab" data-at="promos" aria-pressed="'+(atab==='promos')+'">promo codes</button><button class="tab" data-at="finance" aria-pressed="'+(atab==='finance')+'">finance</button><button class="tab" data-at="inbox" aria-pressed="'+(atab==='inbox')+'">inbox</button><button class="tab" data-at="subs" aria-pressed="'+(atab==='subs')+'">sea notes</button><button class="tab" data-at="rem" aria-pressed="'+(atab==='rem')+'">reminders</button><button class="tab" data-at="low" aria-pressed="'+(atab==='low')+'">low stock</button></div>';
+ +'<div class="tabs" style="margin-top:30px"><button class="tab" data-at="items" aria-pressed="'+(atab==='items')+'">items</button><button class="tab" data-at="orders" aria-pressed="'+(atab==='orders')+'">orders</button><button class="tab" data-at="promos" aria-pressed="'+(atab==='promos')+'">promo codes</button><button class="tab" data-at="finance" aria-pressed="'+(atab==='finance')+'">finance</button><button class="tab" data-at="inbox" aria-pressed="'+(atab==='inbox')+'">inbox</button><button class="tab" data-at="subs" aria-pressed="'+(atab==='subs')+'">sea notes</button><button class="tab" data-at="rem" aria-pressed="'+(atab==='rem')+'">reminders</button><button class="tab" data-at="low" aria-pressed="'+(atab==='low')+'">low stock</button><button class="tab" data-at="acc" aria-pressed="'+(atab==='acc')+'">accounts</button></div>';
  if(atab==='items'){
   h+='<div class="cta" style="justify-content:flex-start;margin-bottom:18px"><a class="btn" href="#admin-new">+ add new item</a></div>';
   PRODUCTS.forEach(function(p){
@@ -1133,6 +1165,8 @@ function renderAdmin(){
   h+='<div id="aorders"><p class="noord">loading...</p></div>';setTimeout(adminOrders,0);
  }else if(atab==='promos'){
   h+='<div id="apromo"><p class="noord">loading...</p></div>';setTimeout(adminPromos,0);
+ }else if(atab==='acc'){
+  h+='<div id="aacc"><p class="noord">loading...</p></div>';setTimeout(adminAccounts,0);
  }else if(atab==='low'){
   h+='<div id="alow"><p class="noord">loading...</p></div>';setTimeout(adminLow,0);
  }else if(atab==='rem'){
