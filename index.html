@@ -518,7 +518,7 @@ function variantOut(p,c,z){return stockLeft(p,c,z)<1}
 function allOut(p){return p.colors.every(function(c){return p.sizes.every(function(z){return variantOut(p,c[0],z)})})}
 function soonBtns(box,btn,out,open){
  var w=box.querySelector('.soon');
- if(!w){w=document.createElement('div');w.className='soon';w.style.cssText='display:grid;gap:8px;margin-top:8px';w.innerHTML='<button type="button" class="btn" disabled style="opacity:.5">will be restocked soon</button><button type="button" class="btn ghost rem">remind me when restocked</button>';if(btn)btn.parentNode.insertBefore(w,btn.nextSibling);else box.appendChild(w);w.querySelector('.rem').onclick=function(e){e.stopPropagation();open()}}
+ if(!w){w=document.createElement('div');w.className='soon';w.style.cssText='display:grid;gap:8px;margin-top:8px';w.innerHTML='<button type="button" class="btn" disabled style="opacity:.5">will be restocked soon</button><button type="button" class="btn ghost rem">alert me when restocked</button>';if(btn)btn.parentNode.insertBefore(w,btn.nextSibling);else box.appendChild(w);w.querySelector('.rem').onclick=function(e){e.stopPropagation();open()}}
  w.style.display=out?'grid':'none';
 }
 function stockMark(box,p,c,z,btn){
@@ -536,22 +536,25 @@ function markCard(card){
  var out=allOut(p),t=card.querySelector('.thumb');t.style.opacity=out?.4:'';t.style.filter=out?'grayscale(1)':'';
  soonBtns(card,null,out,function(){remindForm(p)});
 }
-function remindForm(p,color,size){
+async function remindForm(p,color,size){
+ if(!me()){toast('log in first to get an alert');openAuth('login');return}
+ var u=me(),phone=u.phone;
+ if(!phone){try{var o=await sb.from('orders').select('phone').eq('user_id',u.id).order('created_at',{ascending:false}).limit(1);phone=o.data&&o.data[0]&&o.data[0].phone}catch(e){}}
  var list=[];p.colors.forEach(function(c){p.sizes.forEach(function(z){if(variantOut(p,c[0],z))list.push([c[0],z])})});
  var d=document.createElement('dialog');d.className='cform';d.style.cssText='max-width:380px;width:90%;padding:20px';
- d.innerHTML='<h3>remind me</h3><label>color and size<select id="rv">'+list.map(function(v,i){return '<option value="'+i+'"'+(v[0]===color&&v[1]===size?' selected':'')+'>'+esc(v[0]+' / '+v[1])+'</option>'}).join('')+'</select></label><label>your name<input id="rn" maxlength="100"></label><label>notify me by<select id="rm"><option value="whatsapp">whatsapp</option><option value="email">email</option></select></label><label><span id="rl">whatsapp number</span><input id="rc" type="tel" maxlength="120"></label><button type="button" class="btn" id="rs">remind me</button> <button type="button" class="btn ghost" id="rx">close</button><p id="re" role="alert"></p>';
+ d.innerHTML='<h3>alert me when restocked</h3><label>color and size<select id="rv">'+list.map(function(v,i){return '<option value="'+i+'"'+(v[0]===color&&v[1]===size?' selected':'')+'>'+esc(v[0]+' / '+v[1])+'</option>'}).join('')+'</select></label><label>alert me by<select id="rm"><option value="email">email</option><option value="whatsapp">whatsapp</option></select></label>'+(phone?'':'<label id="rpl" style="display:none">your account has no phone number yet. add it once<input id="rc" type="tel" maxlength="20"></label>')+'<button type="button" class="btn" id="rs">alert me</button> <button type="button" class="btn ghost" id="rx">close</button><p id="re" role="alert"></p>';
  document.body.appendChild(d);d.showModal();
  var q=function(i){return d.querySelector('#'+i)};
  d.onclose=function(){d.remove()};q('rx').onclick=function(){d.close()};
- q('rm').onchange=function(){var em=this.value==='email';q('rl').textContent=em?'email':'whatsapp number';q('rc').type=em?'email':'tel';q('rc').value=''};
+ q('rm').onchange=function(){if(q('rpl'))q('rpl').style.display=this.value==='whatsapp'?'':'none'};
  q('rs').onclick=async function(){
-  var n=q('rn').value.trim(),m=q('rm').value,c=q('rc').value.trim(),v=list[+q('rv').value];
-  if(!n){q('re').textContent='please enter your name';return}
-  if(m==='email'?!/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(c):!/^\+?[\d\s-]{8,20}$/.test(c)){q('re').textContent=('please check your '+(m==='email'?'email':'number'));return}
+  var m=q('rm').value,v=list[+q('rv').value],c=m==='email'?u.email:phone;
+  if(!c){c=q('rc').value.trim();if(!/^\+?[\d\s-]{8,20}$/.test(c)){q('re').textContent='please check your number';return}}
   this.disabled=true;
-  var r=sb?await sb.from('restock_requests').insert({product_id:p.id,name:n,method:m,contact:c,color:v[0],size:v[1]}):{error:1};
+  var r=await sb.from('restock_requests').insert({product_id:p.id,name:u.name.slice(0,100),method:m,contact:c,color:v[0],size:v[1]});
   if(r.error){this.disabled=false;q('re').textContent='could not save. please try again.';return}
-  d.close();toast('we will remind you');
+  if(m==='whatsapp'&&!u.phone){u.phone=c;sb.auth.updateUser({data:{phone:c}}).catch(function(){})}
+  d.close();toast('we will alert you');
  };
 }
 /* admin reminders */
@@ -565,17 +568,18 @@ function remTable(list){
   var url=x.method==='email'?'mailto:'+encodeURIComponent(x.contact).replace('%40','@')+'?subject='+encodeURIComponent('back in stock')+'&body='+encodeURIComponent(msg):'https://wa.me/'+num+'?text='+encodeURIComponent(msg);
   return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.contact)+'</td><td>'+esc(item)+'</td><td>'+esc(x.size)+'</td><td>'+esc(x.color)+'</td><td>'+(remReady(x)?'<a class="btn" data-sent="'+x.id+'" target="_blank" rel="noopener" href="'+esc(url)+'">send '+x.method+'</a>':x.notified?'sent':'waiting for stock')+'</td></tr>'}).join('')+'</table></div>';
 }
-async function adminReminders(){var l=await loadReminders(),b=$('#arem');if(!b)return;b.innerHTML=!l?'<p class="noord">could not load reminders.</p>':l.length?remTable(l.reverse()):'<p class="noord">no reminder requests yet.</p>'}
+async function adminReminders(){var l=await loadReminders(),b=$('#arem');if(!b)return;if(!l){b.innerHTML='<p class="noord">could not load reminders.</p>';return}
+ l.reverse();b.innerHTML=[['unsent',false],['sent',true]].map(function(g){var x=l.filter(function(y){return y.notified===g[1]});return '<h2 class="section-title" style="font-size:1.6rem;margin-top:20px">'+g[0]+' ('+x.length+')</h2>'+(x.length?remTable(x):'<p class="noord">nothing here.</p>')}).join('')}
 async function remindPopup(id){
  var l=await loadReminders();if(!l)return;
  l=l.filter(function(x){return x.product_id==id&&remReady(x)});if(!l.length)return;
  var d=document.createElement('dialog');d.style.cssText='width:92%;max-width:760px;padding:20px';
- d.innerHTML='<h3>'+l.length+' waiting for this restock. send them a reminder:</h3>'+remTable(l)+'<button type="button" class="btn ghost">close</button>';
+ d.innerHTML='<h3>'+l.length+' waiting for this restock. send them an alert:</h3>'+remTable(l)+'<button type="button" class="btn ghost">close</button>';
  document.body.appendChild(d);d.querySelector('button').onclick=function(){d.remove()};d.showModal();
 }
 document.addEventListener('click',function(e){
  var a=e.target.closest('[data-sent]');if(!a)return;
- sb.from('restock_requests').update({notified:true}).eq('id',a.dataset.sent).then(function(r){if(!r.error)a.textContent='sent (open again)'});
+ sb.from('restock_requests').update({notified:true}).eq('id',a.dataset.sent).then(function(r){if(!r.error){a.textContent='sent (open again)';adminReminders()}});
 });
 document.addEventListener('change',function(e){var c=e.target.closest('.card');if(c&&c.dataset.id)markCard(c)});
 
@@ -738,18 +742,20 @@ async function refreshUser(){
  try{
   var r=await sb.auth.getSession(),se=r.data&&r.data.session;
   if(se){
-   var u=se.user;CU={id:u.id,email:u.email,name:(u.user_metadata&&u.user_metadata.name)||u.email.split('@')[0]};
+   var u=se.user;CU={id:u.id,email:u.email,name:(u.user_metadata&&u.user_metadata.name)||u.email.split('@')[0],phone:(u.user_metadata&&u.user_metadata.phone)||''};
    var a=await sb.from('admins').select('user_id').eq('user_id',u.id).maybeSingle();isAdmin=!!a.data;
   }
  }catch(e){}
 }
-async function signUp(name,email,pw){
+async function signUp(name,email,pw,phone){
+ phone=(phone||'').trim();
  name=name.trim();email=email.trim().toLowerCase();
  if(!sb)return 'accounts are not set up yet.';
  if(!name)return 'please enter your name.';
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return 'please enter a valid email.';
+ if(!/^\+?[\d\s-]{8,20}$/.test(phone))return 'please enter a valid phone number.';
  if(pw.length<6)return 'password must be at least 6 characters.';
- var r=await sb.auth.signUp({email:email,password:pw,options:{data:{name:name}}});
+ var r=await sb.auth.signUp({email:email,password:pw,options:{data:{name:name,phone:phone}}});
  if(r.error)return /registered|exists/i.test(r.error.message)?'an account with this email already exists. try logging in.':r.error.message.toLowerCase();
  if(!r.data.session)return 'check your email to confirm your account, then log in.';
  await refreshUser();return null;
@@ -770,6 +776,7 @@ function openAuth(mode){
  +'<form id="aform" novalidate><h2 id="atitle"></h2>'
  +'<label id="lname">name<input name="name" autocomplete="name"></label>'
  +'<label id="lemail">email<input name="email" type="email" autocomplete="email"></label>'
+ +'<label id="lphone">phone (whatsapp)<input name="phone" type="tel" autocomplete="tel"></label>'
  +'<label>password<input name="password" type="password"></label>'
  +'<div class="aerr" id="aerr" role="alert"></div><button class="btn" type="submit" id="asub"></button><p class="aswap" id="aswap"></p></form></div>';
  document.body.appendChild(w);
@@ -778,7 +785,7 @@ function openAuth(mode){
   m=x;
   w.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-pressed',t.dataset.m===m)});
   $('#atitle').textContent=m==='login'?(wantAdmin?'admin login':'welcome back'):'join Riva';
-  $('#lname').hidden=(m==='login');
+  $('#lname').hidden=(m==='login');$('#lphone').style.display=m==='login'?'none':'';
   form.email.type=wantAdmin?'text':'email';form.email.autocomplete=wantAdmin?'username':'email';
   $('#lemail').firstChild.nodeValue=wantAdmin?'username':'email';
   form.password.autocomplete=m==='login'?'current-password':'new-password';
@@ -795,7 +802,7 @@ function openAuth(mode){
   e.preventDefault();
   var btn=$('#asub');btn.disabled=true;
   var em=(wantAdmin&&m==='login')?adminEmail(form.email.value):form.email.value;
-  var err=m==='login'?await logIn(em,form.password.value):await signUp(form.name.value,form.email.value,form.password.value);
+  var err=m==='login'?await logIn(em,form.password.value):await signUp(form.name.value,form.email.value,form.password.value,form.phone.value);
   btn.disabled=false;
   if(err){$('#aerr').textContent=err;return}
   if(wantAdmin&&!isAdmin){$('#aerr').textContent='this account is not on the admin list yet. add it in supabase (the admin step), then log in again.';return}
