@@ -1252,8 +1252,7 @@ async function adminPromos(){
  var l=await loadLosses(r.data);
  box.innerHTML=h+l;
 }
-/* losses: only codes made "by me" (an admin). brand codes are never counted */
-var lossList=[];
+/* money lost per admin: only codes made "by me". brand codes are never counted */
 async function loadLosses(promos){
  var all=[],from=0,r;
  for(;;){
@@ -1261,40 +1260,32 @@ async function loadLosses(promos){
   if(r.error)return '<p class="noord">could not load promo losses.</p>';
   all=all.concat(r.data);if(r.data.length<1000)break;from+=1000;
  }
- var G={},get=function(code,id,name){var k=code+'|'+id;return G[k]=G[k]||{code:code,id:id,name:name,n:0,disc:0,back:0}};
- promos.forEach(function(p){if(p.owner==='admin')get(p.code,p.owner_id,p.owner_name)});
- all.forEach(function(o){if(o.status==='cancelled')return;var g=get(o.promo,o.promo_owner_id,o.promo_admin);g.n++;g.disc+=o.discount||0;g.back+=o.loss_removed||0});
- lossList=Object.keys(G).map(function(k){return G[k]});
- var total=lossList.reduce(function(t,g){return t+g.disc-g.back},0);
- var h='<h2 class="section-title" style="font-size:1.6rem;margin-top:28px">losses from admin codes</h2>';
- if(!lossList.length)return h+'<p class="noord">no admin codes yet.</p>';
- h+='<p>still lost in total: <b>'+money(total)+'</b></p>';
- return h+lossList.map(function(g,i){
-  var left=g.disc-g.back;
-  return '<div class="ord adm" data-loss="'+i+'"><p><b>'+esc(g.code)+'</b> by '+esc(g.name||'admin')+' &middot; '+g.n+' order(s)</p>'
-  +'<p>discount given '+money(g.disc)+' &middot; removed '+money(g.back)+' &middot; <b>still lost '+money(left)+'</b></p>'
-  +(left>0?'<div class="agrid"><label>amount to remove (EGP)<input class="l-amt" type="number" min="1" max="'+left+'" step="1" value="'+left+'"></label></div><div class="arow"><button class="btn ghost" data-a="lsend" type="button">remove loss</button></div><div class="l-step" hidden><div class="agrid"><label>secret code sent to the company email<input class="l-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label></div><div class="arow"><button class="btn" data-a="lok" type="button">confirm removal</button></div></div>':'')+'</div>';
+ var A={},total=0;retList=[];var get=function(id,name,code){var a=A[id]=A[id]||{name:name,lost:0,c:{}};return {a:a,c:a.c[code]=a.c[code]||{n:0,lost:0,back:0,id:id,code:code}}};
+ promos.forEach(function(p){if(p.owner==='admin')get(p.owner_id,p.owner_name,p.code)});
+ all.forEach(function(o){if(o.status==='cancelled')return;var g=get(o.promo_owner_id,o.promo_admin,o.promo),b=o.loss_removed||0,d=(o.discount||0)-b;g.c.n++;g.c.back+=b;g.c.lost+=d;g.a.lost+=d;total+=d});
+ var h='<h2 class="section-title" style="font-size:1.6rem;margin-top:28px">money lost by admin</h2>',ids=Object.keys(A);
+ if(!ids.length)return h+'<p class="noord">no admin codes yet.</p>';
+ ids.sort(function(x,y){return A[y].lost-A[x].lost});
+ return h+'<p>total lost: <b>'+money(total)+'</b></p>'+ids.map(function(id){
+  var a=A[id];
+  return '<div class="ord adm"><p><b>'+esc(a.name||'admin')+'</b> &middot; lost <b>'+money(a.lost)+'</b></p>'
+  +Object.keys(a.c).map(function(k){
+   var c=a.c[k],i=retList.push(c)-1;
+   return '<div data-ret="'+i+'"><div class="corow"><span>'+esc(k)+' &middot; '+c.n+' order(s)'+(c.back?' &middot; '+money(c.back)+' returned':'')+'</span><b>'+money(c.lost)+'</b></div>'
+   +(c.lost>0?'<div class="agrid"><label>money returned (EGP)<input class="l-amt" type="number" min="1" max="'+c.lost+'" step="1" value="'+c.lost+'"></label></div><div class="arow"><button class="btn ghost" data-a="lret" type="button">add to finance</button></div>':'')+'</div>';
+  }).join('')+'</div>';
  }).join('');
 }
-async function lossSend(b){
- var card=b.closest('[data-loss]'),g=lossList[+card.dataset.loss],amt=+card.querySelector('.l-amt').value;
- if(!(amt>0)||amt%1||amt>g.disc-g.back){toast('enter a whole amount up to '+(g.disc-g.back));return}
- b.disabled=true;toast('sending code...');
- var r;try{r=await sb.functions.invoke('loss-code',{body:{code:g.code,owner_id:g.id,amount:amt}})}catch(x){r={error:x}}
- b.disabled=false;
- if(r.error||!r.data||!r.data.id){toast(r.error&&r.error.context&&r.error.context.status===429?'too many codes. wait 10 minutes.':'could not send the code');return}
- card.dataset.req=r.data.id;card.querySelector('.l-step').hidden=false;card.querySelector('.l-code').value='';card.querySelector('.l-code').focus();
- toast('code sent to the company email');
-}
-async function lossConfirm(b){
- var card=b.closest('[data-loss]'),code=card.querySelector('.l-code').value.trim();
- if(!/^\d{6}$/.test(code)){toast('enter the 6 digit code');return}
+var retList=[];
+async function returnMoney(b){
+ var row=b.closest('[data-ret]'),c=retList[+row.dataset.ret],amt=+row.querySelector('.l-amt').value;
+ if(!(amt>0)||amt%1||amt>c.lost){toast('enter a whole amount up to '+c.lost);return}
+ if(!sure(b))return;
  b.disabled=true;
- var r=await sb.rpc('confirm_loss_removal',{p_id:card.dataset.req,p_secret:code});
+ var r=await sb.rpc('return_money',{p_code:c.code,p_owner:c.id,p_amount:amt});
  b.disabled=false;
- var msg={ok:'loss removed and added to finance',wrong:'wrong code',expired:'code expired. send a new one.',amount:'the loss changed. send a new code.'};
- toast(r.error?'could not remove the loss':msg[r.data]||'could not remove the loss');
- if(!r.error&&r.data==='ok'){finOrders=null;adminPromos()}
+ if(r.error){toast('could not add it to finance');return}
+ toast(money(amt)+' added to finance');finOrders=null;adminPromos();
 }
 var fmon='',finOrders=null;
 async function adminFinance(reload){
@@ -1338,7 +1329,7 @@ async function adminFinance(reload){
  +list.map(function(x,i){return '<div class="corow"><span>'+(i+1)+'. '+esc(x.n)+'</span><span>'+x.u+' sold &middot; <b>'+money(x.rev)+'</b></span></div>'}).join('')+'</div>'
  +'<h2 class="section-title" style="font-size:1.6rem;margin-top:28px">month by month</h2><div class="ord">'
  +keys.map(function(k){return '<div class="corow"><span>'+ml(k)+'</span><span>'+M[k].o+' orders &middot; '+M[k].u+' items &middot; <b>'+money(M[k].rev)+'</b></span></div>'}).join('')+'</div>'
- +'<p style="color:var(--muted);font-size:.85rem">cancelled orders are not counted. sales are after discounts and do not include delivery fees. removed promo losses are added back to money made.</p>';
+ +'<p style="color:var(--muted);font-size:.85rem">cancelled orders are not counted. sales are after discounts and do not include delivery fees. returned money is added to money made.</p>';
  box.innerHTML=h;
 }
 async function adminInbox(){
@@ -1430,10 +1421,8 @@ $('#adminbox').addEventListener('click',async function(e){
   b.disabled=true;var pr=await sb.from('promos').insert({code:pcode,type:pty,value:pval,active:true,once:!!$('#pc-once').value,owner:$('#pc-owner').value});b.disabled=false;
   if(pr.error){toast(/duplicate|unique/i.test(pr.error.message)?'that code already exists':'could not add the code');return}
   toast(pcode+' added');adminPromos();
- }else if(a==='lsend'){
-  lossSend(b);
- }else if(a==='lok'){
-  lossConfirm(b);
+ }else if(a==='lret'){
+  returnMoney(b);
  }else if(a==='ptog'){
   var pc=b.closest('[data-code]'),on=pc.classList.contains('off');
   var tr=await sb.from('promos').update({active:on}).eq('code',pc.dataset.code);
