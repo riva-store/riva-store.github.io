@@ -482,7 +482,7 @@ function cardHtml(p){
  +'<select aria-label="Size">'+p.sizes.map(function(z,i){return '<option'+(i===1?' selected':'')+'>'+z+'</option>'}).join('')+'</select></div>'
  +'<button class="add">add to bag</button></article>';
 }
-function renderInto(sel,list){$(sel).innerHTML=list.length?list.map(cardHtml).join(''):'<p class="noord">nothing here yet. check back soon.</p>'}
+function renderInto(sel,list){$(sel).innerHTML=list.length?list.map(cardHtml).join(''):'<p class="noord">nothing here yet. check back soon.</p>';$(sel).querySelectorAll('.card').forEach(markCard)}
 function setFilter(){renderInto('#cards-women',PRODUCTS.filter(function(p){return grp(p)==='women'}))}
 function onCardClick(e){
  var card=e.target.closest('.card');if(!card)return;
@@ -492,7 +492,7 @@ function onCardClick(e){
  if(sw){
   state[p.id].c=+sw.dataset.c;
   card.querySelectorAll('.sw').forEach(function(b){b.setAttribute('aria-pressed',b===sw)});
-  card.querySelector('.thumb').innerHTML=pic(p,state[p.id].c)+saleTag(p);return;
+  card.querySelector('.thumb').innerHTML=pic(p,state[p.id].c)+saleTag(p);markCard(card);return;
  }
  if(e.target.closest('.add')){addToCart(p,state[p.id].c,card.querySelector('select').value,1)}
 }
@@ -513,10 +513,24 @@ function renderAll(){
  drawCat('#cat-w','women','onepiece','#2fa4bf','Women\'s swimwear','women','one pieces');drawCat('#cat-m','men','trunks','#25506e','Men\'s swimwear','men','swim trunks and board shorts');
 }
 
+/* stock: an empty box means unlimited, 0 means sold out */
+function stockLeft(p,c,z){var n=(p.stock||{})[(c+'|'+z).toLowerCase()];return n===undefined?Infinity:n}
+function stockMark(box,p,c,z,btn){
+ var n=stockLeft(p,p.colors[c][0],z),m=box.querySelector('.stk');
+ if(!m){m=document.createElement('p');m.className='stk';m.style.cssText='margin:6px 0;font-size:.85rem;font-weight:700;color:#b3452f;min-height:1.3em';btn.parentNode.insertBefore(m,btn)}
+ m.textContent=n<1?'sold out in this color and size':n<3?'almost out of stock, only '+n+' left':'';
+ btn.disabled=n<1;btn.textContent=n<1?'sold out':'add to bag';btn.style.opacity=n<1?.5:'';
+}
+function markCard(card){var p=PRODUCTS.filter(function(x){return x.id==card.dataset.id})[0];if(p&&card.querySelector('.add'))stockMark(card,p,state[p.id].c,card.querySelector('select').value,card.querySelector('.add'))}
+document.addEventListener('change',function(e){var c=e.target.closest('.card');if(c&&c.dataset.id)markCard(c)});
+
 /* cart */
 function addToCart(p,ci,size,q){
  var col=p.colors[ci],key=p.id+'|'+col[0]+'|'+size;
  var ex=cart.filter(function(i){return i.key===key})[0];
+ var can=stockLeft(p,col[0],size)-(ex?ex.qty:0);
+ if(can<1){toast('no more in stock');return}
+ q=Math.min(q,can);
  if(ex)ex.qty+=q;else cart.push({key:key,id:p.id,color:col[0],hex:col[1],size:size,qty:q});
  save();drawCart();toast(p.name+' added to bag');
 }
@@ -539,7 +553,7 @@ function drawCart(){
 $('#items').addEventListener('click',function(e){
  var b=e.target.closest('button');if(!b)return;
  var key=b.closest('.it').dataset.key,i=cart.filter(function(x){return x.key===key})[0],a=b.dataset.a;
- if(a==='plus')i.qty++;
+ if(a==='plus'){var sp=PRODUCTS.filter(function(x){return x.id===i.id})[0];if(i.qty<stockLeft(sp,i.color,i.size))i.qty++;else toast('no more in stock')}
  if(a==='minus')i.qty--;
  if(a==='rm')i.qty=0;
  cart=cart.filter(function(x){return x.qty>0});
@@ -936,7 +950,8 @@ $('#cobox').addEventListener('submit',async function(e){
  if(sb){
   var r;
   try{r=await sb.rpc('place_order',{p_items:cart.map(function(i){return {id:i.id,color:i.color,size:i.size,qty:i.qty}}),p_ship:ship,p_promo:co.p?co.p.code:'',p_payment:pay})}catch(x){r={error:x}}
-  if(r.error||!r.data){if(btn){btn.disabled=false;btn.textContent='place order'}var em=String((r.error&&r.error.message)||'');toast(/promo used/.test(em)?'this code was already used, or is for first orders only. clear the promo box and try again.':/item unavailable/.test(em)?'an item in your bag is no longer available. please remove it and try again.':/bad city/.test(em)?'please choose your city from the list.':'could not place your order. please check your details and try again.');return}
+  if(r.error||!r.data){if(btn){btn.disabled=false;btn.textContent='place order'}var em=String((r.error&&r.error.message)||'');toast(/out of stock/.test(em)?'sorry, '+em.replace('out of stock: ','')+' does not have enough stock. please lower the quantity or remove it.':/promo used/.test(em)?'this code was already used, or is for first orders only. clear the promo box and try again.':/item unavailable/.test(em)?'an item in your bag is no longer available. please remove it and try again.':/bad city/.test(em)?'please choose your city from the list.':'could not place your order. please check your details and try again.');return}
+  loadStore().then(function(){renderAll();drawCart()});
   no=r.data.no;total=r.data.total;items=r.data.items;fee=r.data.shipping||0;
  }else{
   if(btn){btn.disabled=false;btn.textContent='place order'}
@@ -986,6 +1001,7 @@ function itemForm(p){
  +'<label>type<select data-f="type">'+[['onepiece','one piece (women)'],['trunks','trunks (men)']].map(function(o){return '<option value="'+o[0]+'"'+(p.type===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'
  +fld('price (EGP)','price',p.price,'number')+fld('sale price (EGP) - empty = no discount','sale',p.sale||'','number')+fld('sizes (comma separated)','sizes',p.sizes.join(', '))
  +fld('colors (names only, comma separated)','colors',p.colors.map(function(c){return c[0]}).join(', '))
+ +'<div class="wide"><span class="lbl" style="display:block">stock (empty = unlimited, 0 = sold out)</span><div id="stk">'+stkHtml(p.colors.map(function(c){return c[0]}),p.sizes,p.stock||{})+'</div></div>'
  +'<div class="wide"><span class="lbl" style="display:block">photos for each color</span><div id="aph">'+phHtml(p.colors.map(function(c){return c[0]}))+'</div><input id="afile" type="file" accept="image/*" multiple hidden>'
  +'<p style="color:var(--muted);font-size:.82rem;margin-top:10px">type your colors above, then add photos under each one. the first photo of a color is its main photo. a color with no photos shows the photos of the first color that has some. up to 8 photos per color.</p></div>'
  +'<label class="wide">description<textarea data-f="desc">'+esc(p.desc||'')+'</textarea></label>'
@@ -1142,6 +1158,17 @@ async function adminInbox(){
  }).join('');
 }
 var adImgs={};
+function stkHtml(cs,zs,st){
+ if(!cs.length||!zs.length)return '<p class="noord">type the sizes and colors first.</p>';
+ return cs.map(function(c){return '<div style="margin-top:8px"><b>'+esc(c)+'</b><div style="display:flex;flex-wrap:wrap;gap:8px">'+zs.map(function(z){var k=(c+'|'+z).toLowerCase(),v=st[k]===undefined?'':st[k];
+  return '<label style="width:80px">'+esc(z)+'<input type="number" min="0" data-k="'+esc(k)+'" data-was="'+v+'" value="'+v+'" style="width:100%"></label>'}).join('')+'</div></div>'}).join('');
+}
+function redrawStock(){
+ var was={},now={},list=function(n){return document.querySelector('[data-f="'+n+'"]').value.split(',').map(function(x){return cl(x.trim())}).filter(Boolean)};
+ document.querySelectorAll('#stk input').forEach(function(i){if(i.value!=='')now[i.dataset.k]=i.value;was[i.dataset.k]=i.dataset.was});
+ $('#stk').innerHTML=stkHtml(list('colors'),list('sizes'),now);
+ document.querySelectorAll('#stk input').forEach(function(i){i.dataset.was=was[i.dataset.k]||''});
+}
 function colNames(){var e=document.querySelector('[data-f="colors"]');return e?e.value.split(',').map(function(x){return cl(x.trim())}).filter(Boolean):[]}
 function phHtml(ns){
  ns=ns||colNames();if(!ns.length)return '<p class="noord" style="margin:8px 0 0">type the colors first, then add photos for each one.</p>';
@@ -1188,6 +1215,13 @@ $('#adminbox').addEventListener('click',async function(e){
   var form=b.closest('[data-form]'),ex=form.dataset.id&&PRODUCTS.filter(function(x){return x.id==form.dataset.id})[0],r=readItem(form,ex);
   if(typeof r==='string'){toast(r);return}
   b.disabled=true;
+  var fresh={};
+  if(ex){var fr=await sb.from('products').select('data').eq('id',ex.id).single();if(fr.error){b.disabled=false;toast('could not save. try again.');return}fresh=fr.data.data.stock||{}}
+  r.stock={};
+  form.querySelectorAll('#stk input').forEach(function(i){
+   var k=i.dataset.k,v=i.value===i.dataset.was?fresh[k]:i.value;
+   if(v!==undefined&&v!=='')r.stock[k]=Math.max(0,Math.floor(+v)||0);
+  });
   var dr;
   try{dr=ex?await sb.from('products').update({data:r}).eq('id',ex.id):await sb.from('products').insert({data:r}).select('id').single()}catch(x){dr={error:x}}
   b.disabled=false;
@@ -1233,7 +1267,7 @@ $('#adminbox').addEventListener('change',function(e){
  fs=fs.slice(0,room);var todo=fs.length,n=0;toast('adding photos...');
  fs.forEach(function(f){shrink(f,function(u){if(u){L.push(u);n++}if(--todo===0){$('#aph').innerHTML=phHtml();toast(n?n+' photo'+(n===1?'':'s')+' added':'could not read that file')}})});
 });
-$('#adminbox').addEventListener('input',function(e){if(e.target.id==='osearch'){drawOrders();return}if(e.target.dataset&&e.target.dataset.f==='colors')$('#aph').innerHTML=phHtml()});
+$('#adminbox').addEventListener('input',function(e){if(e.target.id==='osearch'){drawOrders();return}var f=e.target.dataset&&e.target.dataset.f;if(f==='colors')$('#aph').innerHTML=phHtml();if(f==='colors'||f==='sizes')redrawStock()});
 var ps={};
 function drawPdp(p){
  ps={c:0,i:0,size:p.sizes[1]||p.sizes[0],q:1};
@@ -1267,7 +1301,10 @@ function drawPdp(p){
   }else if(b.id==='padd'){
    addToCart(p,ps.c,ps.size,ps.q);openCart(true);
   }
+  mark();
  };
+ function mark(){stockMark($('#pdp'),p,ps.c,ps.size,$('#padd'))}
+ mark();
 }
 var popped=false;
 function popHero(){
