@@ -1024,26 +1024,6 @@ function renderAdmin(){
  b.innerHTML=h;
 }
 var STATUSES=['new','confirmed','shipped','delivered','cancelled'];
-/* bosta: the API key lives in Supabase secrets, never in this file */
-function bostaCall(body){return sb.functions.invoke('bosta-send',{body:body}).then(function(r){return r.error?{error:'could not reach the bosta function'}:r.data})}
-function bostaSend(id){
- toast('loading bosta areas...');
- bostaCall({orderId:id}).then(function(d){
-  if(d.error){alert(d.error);return}
-  var m=document.createElement('dialog');m.style.cssText='max-width:420px;width:90%;padding:20px';
-  m.innerHTML='<h3>send to bosta</h3><p></p><select style="width:100%;margin-bottom:14px"><option value="">choose the area</option></select><button class="btn" type="button">send</button> <button class="btn ghost" type="button">not now</button>';
-  m.querySelector('p').textContent=d.city+', '+d.address+'. Cash to collect: EGP '+d.cod;
-  var sel=m.querySelector('select'),b=m.querySelectorAll('button');
-  d.districts.sort(function(x,y){return (x.city+x.name).localeCompare(y.city+y.name)}).forEach(function(x){sel.add(new Option(x.city+' - '+x.name+(x.ar?' ('+x.ar+')':''),x.id))});
-  b[1].onclick=function(){m.remove()};
-  b[0].onclick=function(){
-   if(!sel.value)return;b[0].disabled=true;
-   bostaCall({orderId:id,districtId:sel.value}).then(function(r){m.remove();alert(r.error||'sent to bosta. tracking number: '+r.tracking)});
-  };
-  document.body.appendChild(m);m.showModal();
- });
-}
-
 var ordRows=[];
 var ORD_COLS=['order number','date','name','phone','email','address','city','price paid','paid by','status','items','subtotal','discount','delivery'];
 function ordItems(o){return (o.items||[]).map(function(i){return i.qty+' x '+i.name+' ('+i.color+', '+i.size+')'})}
@@ -1244,7 +1224,6 @@ $('#adminbox').addEventListener('change',function(e){
   sb.from('orders').update(up).eq('id',oid).then(function(x){
    if(x.error){toast('could not update '+what);drawOrders();return}
    ordRows.forEach(function(o){if(o.id===oid)o[col]=val});ordTotals();toast(what+' updated');
-   if(col==='status'&&val==='confirmed')bostaSend(oid);
   });return;
  }
  if(e.target.id!=='afile')return;
