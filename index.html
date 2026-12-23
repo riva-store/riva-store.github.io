@@ -184,6 +184,10 @@ nav ul a[aria-current="page"]{color:var(--accent);text-decoration:underline dash
 .seavid.on{opacity:1}
 .seavid iframe{position:absolute;left:50%;top:50%;border:0;width:max(100cqw,177.78cqh);height:max(56.25cqw,100cqh);transform:translate(-50%,-50%) scale(1.2)}
 .seavid.on::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 30%,transparent)}
+.sv-dark .seavid.on::after{background:rgba(3,14,24,.35)}
+.hero.sv-dark::after{display:none}
+.sv-dark .wrap .btn.ghost{color:#fff;border-color:#fff}
+.sv-dark .wrap h1,.sv-dark .wrap h1 em,.sv-dark .wrap p,.sv-dark .wrap .eyebrow{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.7)}
 .deco{position:absolute;z-index:1;width:clamp(90px,13vw,180px);pointer-events:none}
 .deco svg,.cd svg{width:100%;display:block}
 .fl{transform:rotate(var(--r0,0deg));animation:fl 5.5s ease-in-out infinite;animation-delay:var(--dl,0s)}
@@ -2026,23 +2030,38 @@ draw();
 })();
 </script>
 <script>
-/* 24 hour sea video on the front page. To change it, paste another YouTube video id here ('' = drawn sea only) */
+/* front page sea video follows the visitor's clock.
+   To change a video, paste another YouTube video id. Hours are 0-23. */
 (function(){
- var SEA_VIDEO='gmkdXy2lNhU',box=document.getElementById('seavid'),c=navigator.connection;
- if(!SEA_VIDEO||!box||(c&&c.saveData)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- var f=document.createElement('iframe'),timer;
- f.title='live sea video';f.tabIndex=-1;f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';
- f.src='https://www.youtube-nocookie.com/embed/'+SEA_VIDEO+'?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1';
+ var SEA=[
+  {name:'sunrise',from:5,id:'p76Vjvioypg'},
+  {name:'day',from:8,id:'WHw7GL18T7c'},
+  {name:'sunset',from:16,id:'NvIKkuCqRAY'},
+  {name:'night',from:19,id:'zmT_zpAEmmE'}
+ ];
+ var box=document.getElementById('seavid'),c=navigator.connection;
+ if(!box||(c&&c.saveData)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ var hero=box.parentNode,f,timer,now;
+ function pick(){var h=new Date().getHours(),p=SEA[SEA.length-1];SEA.forEach(function(x){if(h>=x.from)p=x});return p}
+ function show(on){box.classList.toggle('on',on);hero.classList.toggle('sv-dark',on&&(now.name==='night'||now.name==='sunset'))}
+ function send(m){if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify(m),'*')}
+ function load(){
+  var p=pick();if(now===p)return;
+  clearInterval(timer);if(f){show(false);f.remove()}
+  now=p;f=document.createElement('iframe');
+  f.title='sea video';f.tabIndex=-1;f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';
+  f.src='https://www.youtube-nocookie.com/embed/'+p.id+'?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1&loop=1&playlist='+p.id;
+  var me=f;
+  f.onload=function(){if(me!==f)return;var n=0;clearInterval(timer);timer=setInterval(function(){if(++n>40)clearInterval(timer);send({event:'listening',id:'sea'})},500)};
+  box.appendChild(f);
+ }
  addEventListener('message',function(e){
-  if(e.source!==f.contentWindow)return;
+  if(!f||e.source!==f.contentWindow)return;
   var d;try{d=JSON.parse(e.data)}catch(x){return}
-  if(d.event==='onError'){box.classList.remove('on');return}
-  var st=d.info&&d.info.playerState;
-  if(st===1){clearInterval(timer);box.classList.add('on')}
-  else if(st===0)box.classList.remove('on');
+  if(d.event==='onError'){show(false);return}
+  if(d.info&&d.info.playerState===1){clearInterval(timer);show(true)}
  });
- f.onload=function(){var n=0;timer=setInterval(function(){if(++n>40)clearInterval(timer);f.contentWindow.postMessage('{"event":"listening","id":"sea"}','*')},500)};
- box.appendChild(f);
+ load();setInterval(load,60000);
 })();
 </script>
 </body>
