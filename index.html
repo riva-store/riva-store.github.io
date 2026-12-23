@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Riva | swimwear</title>
+<meta name="description" content="Summer swimwear and beachwear, delivered across Egypt.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://qctxfkkrntcbqryckftt.supabase.co/functions/v1/share-image">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Riva | swimwear">
+<meta property="og:description" content="Summer swimwear and beachwear, delivered across Egypt.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gloock&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -561,6 +567,13 @@ async function remindForm(p,color,size){
   d.close();toast('we will alert you');
  };
 }
+/* low stock: sizes with 0, 1 or 2 pieces left */
+async function adminLow(){
+ await loadStore();var b=$('#alow');if(!b)return;var list=[];
+ PRODUCTS.forEach(function(p){p.colors.forEach(function(c){p.sizes.forEach(function(z){var n=stockLeft(p,c[0],z);if(n<3)list.push([n,p.name,c[0],z])})})});
+ list.sort(function(x,y){return x[0]-y[0]});
+ b.innerHTML=list.length?'<p>to restock, open the items tab and edit the item.</p><div style="overflow-x:auto"><table style="width:100%;text-align:left;border-spacing:8px"><tr><th>item</th><th>color</th><th>size</th><th>left</th></tr>'+list.map(function(r){return '<tr><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td><td><b style="color:#b3452f">'+(r[0]<1?'sold out':r[0])+'</b></td></tr>'}).join('')+'</table></div>':'<p class="noord">nothing is running low.</p>';
+}
 /* admin reminders */
 async function loadReminders(){var r=await sb.from('restock_requests').select('*').order('created_at').limit(1000);return r.error?null:r.data}
 function remProduct(x){return PRODUCTS.filter(function(p){return p.id==x.product_id})[0]}
@@ -642,6 +655,20 @@ var PAYMOB_LINK='';
 /* SUPABASE: paste your Project URL and anon public key (Project Settings > API). These two are safe to be public. */
 var SUPABASE_URL='https://qctxfkkrntcbqryckftt.supabase.co', SUPABASE_KEY='sb_publishable_zXaqXumQzC6hyM4tDQmJUw_a-EkNsfL';
 var sb=null;try{if(SUPABASE_URL&&SUPABASE_KEY&&window.supabase)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){sb=null}
+/* forgot password: the email link brings the customer back here */
+if(sb)sb.auth.onAuthStateChange(function(ev){if(ev==='PASSWORD_RECOVERY')setTimeout(newPasswordBox,0)});
+function newPasswordBox(){
+ var d=document.createElement('dialog');d.className='cform';d.style.cssText='max-width:380px;width:90%;padding:20px';
+ d.innerHTML='<h3>choose a new password</h3><label>new password<input type="password" autocomplete="new-password"></label><button type="button" class="btn">save password</button><p role="alert"></p>';
+ document.body.appendChild(d);d.showModal();
+ var i=d.querySelector('input'),b=d.querySelector('button'),m=d.querySelector('p');
+ b.onclick=async function(){
+  if(i.value.length<6){m.textContent='password must be at least 6 characters.';return}
+  b.disabled=true;var r=await sb.auth.updateUser({password:i.value});
+  if(r.error){b.disabled=false;m.textContent='could not save. '+r.error.message;return}
+  d.remove();toast('password changed');
+ };
+}
 var CU=null,isAdmin=false,wantAdmin=false;
 $('#cmail').textContent=CONTACT_EMAIL;$('#cmail').href='mailto:'+CONTACT_EMAIL;
 /* message in a bottle */
@@ -789,7 +816,17 @@ function openAuth(mode){
   m=x;
   w.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-pressed',t.dataset.m===m)});
   $('#atitle').textContent=m==='login'?(wantAdmin?'admin login':'welcome back'):'join Riva';
-  $('#lname').hidden=(m==='login');$('#lphone').style.display=m==='login'?'none':'';
+  var fp=$('#fpass');
+ if(!fp){fp=document.createElement('p');fp.id='fpass';fp.innerHTML='<button type="button" style="background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;font:inherit;color:inherit">forgot password?</button> <span role="alert"></span>';$('#aform').appendChild(fp);
+  fp.querySelector('button').onclick=async function(){
+   var say=fp.querySelector('span'),em=$('#aform').email.value.trim().toLowerCase();
+   if(!em){say.textContent='type your email above first.';return}
+   var r=sb?await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname}):{error:1};
+   say.textContent=r.error?'could not send the email. please contact us.':'if that email has an account, a reset link is on its way. check spam too.';
+  };
+ }
+ fp.style.display=m==='login'?'':'none';fp.querySelector('span').textContent='';
+ $('#lname').hidden=(m==='login');$('#lphone').style.display=m==='login'?'none':'';
   form.email.type=wantAdmin?'text':'email';form.email.autocomplete=wantAdmin?'username':'email';
   $('#lemail').firstChild.nodeValue=wantAdmin?'username':'email';
   form.password.autocomplete=m==='login'?'current-password':'new-password';
@@ -1085,7 +1122,7 @@ function renderAdmin(){
   b.innerHTML='<a class="back" href="#admin">&larr; back to items</a><p class="eyebrow">admin</p><h1 class="ptitle">'+(p?'edit item':'add new item')+'</h1>'+itemForm(p);return;
  }
  var h='<p class="eyebrow">admin</p><h1 class="ptitle">hello, '+esc(admin())+'</h1><div class="cta" style="justify-content:flex-start"><a class="btn ghost" href="#home">view store</a><button class="btn ghost" id="alogout" type="button">log out</button></div>'
- +'<div class="tabs" style="margin-top:30px"><button class="tab" data-at="items" aria-pressed="'+(atab==='items')+'">items</button><button class="tab" data-at="orders" aria-pressed="'+(atab==='orders')+'">orders</button><button class="tab" data-at="promos" aria-pressed="'+(atab==='promos')+'">promo codes</button><button class="tab" data-at="finance" aria-pressed="'+(atab==='finance')+'">finance</button><button class="tab" data-at="inbox" aria-pressed="'+(atab==='inbox')+'">inbox</button><button class="tab" data-at="subs" aria-pressed="'+(atab==='subs')+'">sea notes</button><button class="tab" data-at="rem" aria-pressed="'+(atab==='rem')+'">reminders</button></div>';
+ +'<div class="tabs" style="margin-top:30px"><button class="tab" data-at="items" aria-pressed="'+(atab==='items')+'">items</button><button class="tab" data-at="orders" aria-pressed="'+(atab==='orders')+'">orders</button><button class="tab" data-at="promos" aria-pressed="'+(atab==='promos')+'">promo codes</button><button class="tab" data-at="finance" aria-pressed="'+(atab==='finance')+'">finance</button><button class="tab" data-at="inbox" aria-pressed="'+(atab==='inbox')+'">inbox</button><button class="tab" data-at="subs" aria-pressed="'+(atab==='subs')+'">sea notes</button><button class="tab" data-at="rem" aria-pressed="'+(atab==='rem')+'">reminders</button><button class="tab" data-at="low" aria-pressed="'+(atab==='low')+'">low stock</button></div>';
  if(atab==='items'){
   h+='<div class="cta" style="justify-content:flex-start;margin-bottom:18px"><a class="btn" href="#admin-new">+ add new item</a></div>';
   PRODUCTS.forEach(function(p){
@@ -1096,6 +1133,8 @@ function renderAdmin(){
   h+='<div id="aorders"><p class="noord">loading...</p></div>';setTimeout(adminOrders,0);
  }else if(atab==='promos'){
   h+='<div id="apromo"><p class="noord">loading...</p></div>';setTimeout(adminPromos,0);
+ }else if(atab==='low'){
+  h+='<div id="alow"><p class="noord">loading...</p></div>';setTimeout(adminLow,0);
  }else if(atab==='rem'){
   h+='<div id="arem"><p class="noord">loading...</p></div>';setTimeout(adminReminders,0);
  }else if(atab==='finance'){
