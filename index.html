@@ -182,11 +182,16 @@ nav ul a[aria-current="page"]{color:var(--accent);text-decoration:underline dash
 .hero .wrap{position:relative;z-index:1}
 .seavid{position:absolute;inset:0;z-index:0;overflow:hidden;container-type:size;pointer-events:none;opacity:0;transition:opacity 1.2s}
 .seavid.on{opacity:1}
-.seavid iframe{position:absolute;left:50%;top:50%;border:0;width:max(100cqw,177.78cqh);height:max(56.25cqw,100cqh);transform:translate(-50%,-50%) scale(1.2)}
-.seavid.on::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 30%,transparent)}
-.sv-dark .seavid.on::after{background:rgba(3,14,24,.35)}
-.hero.sv-dark::after{display:none}
-.sv-dark .wrap .btn.ghost{color:#fff;border-color:#fff}
+.seavid iframe{position:absolute;left:50%;top:50%;border:0;width:100%;width:max(100cqw,177.78cqh);height:calc(max(56.25cqw,100cqh) + 400px);transform:translate(-50%,-50%) scale(1.12)}
+.seavid::after{content:"";position:absolute;inset:0}
+.tod-sunrise .seavid::after{background:rgba(255,150,140,.18)}
+.tod-sunset .seavid::after{background:rgba(120,45,30,.3)}
+.tod-night .seavid::after{background:rgba(3,14,40,.6)}
+.hero.sv-dark::after{background:radial-gradient(ellipse 85% 46% at 50% 55%,rgba(3,14,24,.62) 0,rgba(3,14,24,.45) 55%,transparent 100%)}
+.hero.tod-sunrise{background:linear-gradient(#8fa8d8 0,#ffc4b0 30%,#5d9cb8 31%,#a9d3da 62%,#e3bf94 66%,#e3bf94 100%)}
+.hero.tod-sunset{background:linear-gradient(#3b3f7c 0,#ff9a55 30%,#2f5f80 31%,#7a8fa0 62%,#b98d68 66%,#b98d68 100%)}
+.hero.tod-night{background:linear-gradient(#08132b 0,#2a4060 30%,#06253a 31%,#123a4f 62%,#3a3a40 66%,#3a3a40 100%)}
+.sv-dark .wrap .btn.ghost{color:#fff;border-color:#fff;background:rgba(3,14,24,.45)}
 .sv-dark .wrap h1,.sv-dark .wrap h1 em,.sv-dark .wrap p,.sv-dark .wrap .eyebrow{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.7)}
 .deco{position:absolute;z-index:1;width:clamp(90px,13vw,180px);pointer-events:none}
 .deco svg,.cd svg{width:100%;display:block}
@@ -1548,7 +1553,7 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform vec2 uRes;uniform float uT;uniform float uDark;uniform vec2 uM;
+uniform vec2 uRes;uniform float uT;uniform float uNight;uniform float uSunY;uniform vec3 uZen;uniform vec3 uHor;uniform vec3 uSC;uniform vec3 uSP;uniform vec3 uAmb;uniform vec2 uM;
 
 // scene globals (set in main)
 vec3 gS;      // sun / moon direction
@@ -1586,7 +1591,7 @@ vec4 cloudLayer(vec3 rd,float t,bool detail){
  float cov=smoothstep(.54,.74,n);
  float shade=.68;
  if(detail){float n2=fbm5(uv*1.15+vec2(gS.x,gS.z)*.14);shade=clamp(.58+(n-n2)*4.5,0.,1.);}
- vec3 lit=mix(vec3(1.25,1.20,1.10),vec3(.13,.17,.26),gNight);
+ vec3 lit=mix(gSP*vec3(1.25,1.28,1.34),vec3(.13,.17,.26),gNight);
  vec3 shd=mix(vec3(.42,.52,.72),vec3(.035,.055,.10),gNight);
  vec3 c=mix(shd,lit,shade);
  c=mix(c,gHor*1.05,1.-smoothstep(.01,.16,e));
@@ -1672,14 +1677,10 @@ void main(){
  float asp=uRes.x/uRes.y;vec2 uv=gl_FragCoord.xy/uRes.y;float t=uT;
  float yh=.70+uM.y*.025+.004*sin(t*.5);float cx=asp*.5;
 
- // ---- day / night palette (night = moonlit blue hour)
- gNight=uDark;
- gZen=mix(lin(vec3(.09,.42,.88)),lin(vec3(.05,.09,.20)),gNight);
- gHor=mix(lin(vec3(.64,.82,.95)),lin(vec3(.22,.33,.46)),gNight);
- gSC=mix(vec3(1.,.93,.80),vec3(.62,.74,1.)*.42,gNight);
- gSP=mix(vec3(1.,.94,.82),vec3(.66,.78,1.)*.62,gNight);
- gAmb=mix(vec3(.34,.42,.55),vec3(.16,.22,.36),gNight);
- gS=normalize(vec3(max(.15*asp,.17),.155,.909));
+ // ---- palette for the time of day, set from the visitor's clock
+ gNight=uNight;
+ gZen=lin(uZen);gHor=lin(uHor);gSC=uSC;gSP=uSP;gAmb=uAmb;
+ gS=normalize(vec3(max(.15*asp,.17),uSunY,.909));
  vec3 lightH=gSC*.58+gAmb;
  vec3 rd=normalize(vec3(uv.x-cx,uv.y-yh,.909));
  vec3 col;
@@ -1831,8 +1832,23 @@ void main(){
 }
 `;
  var VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
- var gl,pr,uRes,uT,uD,uM;
- var dark=matchMedia('(prefers-color-scheme: dark)'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var gl,pr,uRes,uT,uM,U={};
+ /* sea colours by the visitor's clock. from = hour it starts (0-23) */
+ var TOD=[
+  {name:'sunrise',from:5,night:0,sunY:.07,zen:[.30,.48,.80],hor:[1,.72,.66],sc:[1,.72,.60],sp:[1,.70,.52],amb:[.36,.34,.48]},
+  {name:'day',from:8,night:0,sunY:.155,zen:[.09,.42,.88],hor:[.64,.82,.95],sc:[1,.93,.80],sp:[1,.94,.82],amb:[.34,.42,.55]},
+  {name:'sunset',from:16,night:0,sunY:.055,zen:[.16,.20,.50],hor:[1,.50,.24],sc:[1,.56,.32],sp:[1,.52,.22],amb:[.30,.24,.38]},
+  {name:'night',from:19,night:1,sunY:.155,zen:[.05,.09,.20],hor:[.22,.33,.46],sc:[.26,.31,.42],sp:[.41,.48,.62],amb:[.16,.22,.36]}
+ ];
+ var tod;
+ function clock(){
+  var h=new Date().getHours(),p=TOD[TOD.length-1];TOD.forEach(function(x){if(h>=x.from)p=x});
+  if(p===tod)return false;
+  tod=p;TOD.forEach(function(x){hero.classList.toggle('tod-'+x.name,x===p)});
+  hero.classList.toggle('sv-dark',p.name==='night'||p.name==='sunset');return true;
+ }
+ clock();
+ var still=false; /* the sea moves for every visitor */
  var t0=performance.now(),running=false,visible=true,mt=[0,0],mc=[0,0];
  /* adaptive resolution: starts sharp, steps down only if the GPU can't keep up */
  var q=Math.min(window.devicePixelRatio||1,1),qMin=.6,fN=0,fAcc=0,last=0;
@@ -1848,7 +1864,7 @@ void main(){
   var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   var loc=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-  uRes=gl.getUniformLocation(pr,'uRes');uT=gl.getUniformLocation(pr,'uT');uD=gl.getUniformLocation(pr,'uDark');uM=gl.getUniformLocation(pr,'uM');
+  uRes=gl.getUniformLocation(pr,'uRes');uT=gl.getUniformLocation(pr,'uT');['uNight','uSunY','uZen','uHor','uSC','uSP','uAmb'].forEach(function(n){U[n]=gl.getUniformLocation(pr,n)});uM=gl.getUniformLocation(pr,'uM');
   return true;
  }
  if(!build())return;
@@ -1863,7 +1879,8 @@ void main(){
   size();
   gl.uniform2f(uRes,cv.width,cv.height);
   gl.uniform1f(uT,window.__tfix!==undefined?window.__tfix:still?3.:(now-t0)/1000+2.);
-  gl.uniform1f(uD,dark.matches?1:0);
+  gl.uniform1f(U.uNight,tod.night);gl.uniform1f(U.uSunY,tod.sunY);
+  gl.uniform3fv(U.uZen,tod.zen);gl.uniform3fv(U.uHor,tod.hor);gl.uniform3fv(U.uSC,tod.sc);gl.uniform3fv(U.uSP,tod.sp);gl.uniform3fv(U.uAmb,tod.amb);
   mc[0]+=(mt[0]-mc[0])*.05;mc[1]+=(mt[1]-mc[1])*.05;gl.uniform2f(uM,mc[0],mc[1]);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
  }
@@ -1890,6 +1907,7 @@ void main(){
  cv.addEventListener('webglcontextlost',function(e){e.preventDefault();running=false});
  cv.addEventListener('webglcontextrestored',function(){if(build())start()});
  start();
+ setInterval(function(){if(clock())start()},60000);
 }
 
 async function adminSubs(){
@@ -2030,38 +2048,25 @@ draw();
 })();
 </script>
 <script>
-/* front page sea video follows the visitor's clock.
-   To change a video, paste another YouTube video id. Hours are 0-23. */
+/* front page video. To change it, paste another YouTube video id. The drawn sea stays underneath as a backup.
+   Open the site with ?sea=test to see the player and any message from YouTube. */
 (function(){
- var SEA=[
-  {name:'sunrise',from:5,id:'p76Vjvioypg'},
-  {name:'day',from:8,id:'WHw7GL18T7c'},
-  {name:'sunset',from:16,id:'NvIKkuCqRAY'},
-  {name:'night',from:19,id:'zmT_zpAEmmE'}
- ];
- var box=document.getElementById('seavid'),c=navigator.connection;
- if(!box||(c&&c.saveData)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- var hero=box.parentNode,f,timer,now;
- function pick(){var h=new Date().getHours(),p=SEA[SEA.length-1];SEA.forEach(function(x){if(h>=x.from)p=x});return p}
- function show(on){box.classList.toggle('on',on);hero.classList.toggle('sv-dark',on&&(now.name==='night'||now.name==='sunset'))}
- function send(m){if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify(m),'*')}
- function load(){
-  var p=pick();if(now===p)return;
-  clearInterval(timer);if(f){show(false);f.remove()}
-  now=p;f=document.createElement('iframe');
-  f.title='sea video';f.tabIndex=-1;f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';
-  f.src='https://www.youtube-nocookie.com/embed/'+p.id+'?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1&loop=1&playlist='+p.id;
-  var me=f;
-  f.onload=function(){if(me!==f)return;var n=0;clearInterval(timer);timer=setInterval(function(){if(++n>40)clearInterval(timer);send({event:'listening',id:'sea'})},500)};
-  box.appendChild(f);
- }
+ var SEA_VIDEO='_BMi3usEwi8',box=document.getElementById('seavid');
+ if(!box||!SEA_VIDEO)return;
+ var test=/[?&]sea=test/.test(location.search),f=document.createElement('iframe'),timer,n=0;
+ f.title='sea video';f.tabIndex=-1;f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';
+ f.src='https://www.youtube.com/embed/'+SEA_VIDEO+'?autoplay=1&mute=1&controls='+(test?1:0)+'&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+ function send(m){m.id='sea';m.channel='widget';f.contentWindow.postMessage(JSON.stringify(m),'*')}
  addEventListener('message',function(e){
-  if(!f||e.source!==f.contentWindow)return;
+  if(e.source!==f.contentWindow)return;
   var d;try{d=JSON.parse(e.data)}catch(x){return}
-  if(d.event==='onError'){show(false);return}
-  if(d.info&&d.info.playerState===1){clearInterval(timer);show(true)}
+  if(d.event==='onError'){if(!test)box.classList.remove('on');return}
+  if(d.event==='onReady'||d.event==='initialDelivery'){send({event:'command',func:'mute',args:[]});send({event:'command',func:'playVideo',args:[]})}
+  if((d.info&&d.info.playerState===1)||(d.event==='onStateChange'&&d.info===1)){clearInterval(timer);box.classList.add('on')}
  });
- load();setInterval(load,60000);
+ f.onload=function(){clearInterval(timer);timer=setInterval(function(){if(++n>60)clearInterval(timer);send({event:'listening'})},500)};
+ if(test){box.classList.add('on');box.style.cssText='z-index:5;pointer-events:auto'}
+ box.appendChild(f);
 })();
 </script>
 </body>
