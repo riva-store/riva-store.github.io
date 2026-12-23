@@ -822,7 +822,7 @@ function openAuth(mode){
    var say=fp.querySelector('span'),em=$('#aform').email.value.trim().toLowerCase();
    if(!em){say.textContent='type your email above first.';return}
    var r=sb?await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname}):{error:1};
-   say.textContent=r.error?'could not send the email. please contact us.':'if that email has an account, a reset link is on its way. check spam too.';
+   say.textContent=r.error?'could not send the email. please contact us.':'an email has been sent to you to reset your password. check your spam too.';
   };
  }
  fp.style.display=m==='login'?'':'none';fp.querySelector('span').textContent='';
