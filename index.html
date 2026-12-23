@@ -514,13 +514,69 @@ function renderAll(){
 
 /* stock: an empty box means unlimited, 0 means sold out */
 function stockLeft(p,c,z){var n=(p.stock||{})[(c+'|'+z).toLowerCase()];return n===undefined?Infinity:n}
-function stockMark(box,p,c,z,btn){
- var n=stockLeft(p,p.colors[c][0],z),m=box.querySelector('.stk');
- if(!m){m=document.createElement('p');m.className='stk';m.style.cssText='margin:6px 0;font-size:.85rem;font-weight:700;color:#b3452f;min-height:1.3em';btn.parentNode.insertBefore(m,btn)}
- m.textContent=n<1?'sold out in this color and size':n<3?'almost out of stock, only '+n+' left':'';
- btn.disabled=n<1;btn.textContent=n<1?'sold out':'add to bag';btn.style.opacity=n<1?.5:'';
+function variantOut(p,c,z){return stockLeft(p,c,z)<1}
+function allOut(p){return p.colors.every(function(c){return p.sizes.every(function(z){return variantOut(p,c[0],z)})})}
+function soonBtns(box,btn,out,open){
+ var w=box.querySelector('.soon');
+ if(!w){w=document.createElement('div');w.className='soon';w.style.cssText='display:grid;gap:8px;margin-top:8px';w.innerHTML='<button type="button" class="btn" disabled style="opacity:.5">will be restocked soon</button><button type="button" class="btn ghost rem">remind me when restocked</button>';if(btn)btn.parentNode.insertBefore(w,btn.nextSibling);else box.appendChild(w);w.querySelector('.rem').onclick=function(e){e.stopPropagation();open()}}
+ w.style.display=out?'grid':'none';
 }
-function markCard(card){var p=PRODUCTS.filter(function(x){return x.id==card.dataset.id})[0];if(p&&card.querySelector('.add'))stockMark(card,p,state[p.id].c,card.querySelector('select').value,card.querySelector('.add'))}
+function stockMark(box,p,c,z,btn){
+ var col=p.colors[c][0],n=stockLeft(p,col,z),m=box.querySelector('.stk');
+ if(!m){m=document.createElement('p');m.className='stk';m.style.cssText='margin:6px 0;font-size:.85rem;font-weight:700;color:#b3452f';btn.parentNode.insertBefore(m,btn)}
+ m.textContent=n>0&&n<3?'almost out of stock, only '+n+' left':'';
+ btn.style.display=n<1?'none':'';
+ soonBtns(box,btn,n<1,function(){remindForm(p,col,z)});
+ var st=box.querySelector('#pstage');if(st){st.style.opacity=n<1?.4:'';st.style.filter=n<1?'grayscale(1)':''}
+ box.querySelectorAll('#psz .sz').forEach(function(b){var o=variantOut(p,col,b.textContent);b.style.opacity=o?.35:'';b.style.textDecoration=o?'line-through':''});
+ box.querySelectorAll('#psw .sw').forEach(function(b){var k=p.colors[+b.dataset.c][0];b.style.opacity=p.sizes.every(function(y){return variantOut(p,k,y)})?.3:''});
+}
+function markCard(card){
+ var p=PRODUCTS.filter(function(x){return x.id==card.dataset.id})[0];if(!p)return;
+ var out=allOut(p),t=card.querySelector('.thumb');t.style.opacity=out?.4:'';t.style.filter=out?'grayscale(1)':'';
+ soonBtns(card,null,out,function(){remindForm(p)});
+}
+function remindForm(p,color,size){
+ var list=[];p.colors.forEach(function(c){p.sizes.forEach(function(z){if(variantOut(p,c[0],z))list.push([c[0],z])})});
+ var d=document.createElement('dialog');d.className='cform';d.style.cssText='max-width:380px;width:90%;padding:20px';
+ d.innerHTML='<h3>remind me</h3><label>color and size<select id="rv">'+list.map(function(v,i){return '<option value="'+i+'"'+(v[0]===color&&v[1]===size?' selected':'')+'>'+esc(v[0]+' / '+v[1])+'</option>'}).join('')+'</select></label><label>your name<input id="rn" maxlength="100"></label><label>notify me by<select id="rm"><option value="whatsapp">whatsapp</option><option value="email">email</option></select></label><label><span id="rl">whatsapp number</span><input id="rc" type="tel" maxlength="120"></label><button type="button" class="btn" id="rs">remind me</button> <button type="button" class="btn ghost" id="rx">close</button><p id="re" role="alert"></p>';
+ document.body.appendChild(d);d.showModal();
+ var q=function(i){return d.querySelector('#'+i)};
+ d.onclose=function(){d.remove()};q('rx').onclick=function(){d.close()};
+ q('rm').onchange=function(){var em=this.value==='email';q('rl').textContent=em?'email':'whatsapp number';q('rc').type=em?'email':'tel';q('rc').value=''};
+ q('rs').onclick=async function(){
+  var n=q('rn').value.trim(),m=q('rm').value,c=q('rc').value.trim(),v=list[+q('rv').value];
+  if(!n){q('re').textContent='please enter your name';return}
+  if(m==='email'?!/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(c):!/^\+?[\d\s-]{8,20}$/.test(c)){q('re').textContent=('please check your '+(m==='email'?'email':'number'));return}
+  this.disabled=true;
+  var r=sb?await sb.from('restock_requests').insert({product_id:p.id,name:n,method:m,contact:c,color:v[0],size:v[1]}):{error:1};
+  if(r.error){this.disabled=false;q('re').textContent='could not save. please try again.';return}
+  d.close();toast('we will remind you');
+ };
+}
+/* admin reminders */
+async function loadReminders(){var r=await sb.from('restock_requests').select('*').order('created_at').limit(1000);return r.error?null:r.data}
+function remProduct(x){return PRODUCTS.filter(function(p){return p.id==x.product_id})[0]}
+function remReady(x){var p=remProduct(x);return !x.notified&&p&&!variantOut(p,x.color,x.size)}
+function remTable(list){
+ return '<div style="overflow-x:auto"><table style="width:100%;text-align:left;border-spacing:8px"><tr><th>name</th><th>email or phone</th><th>item</th><th>size</th><th>color</th><th></th></tr>'+list.map(function(x){
+  var p=remProduct(x),item=p?p.name:'removed item',msg='Hi '+x.name+', '+item+' ('+x.color+', size '+x.size+') is back in stock at Riva.',num=x.contact.replace(/\D/g,'').replace(/^00/,'');
+  if(num.charAt(0)==='0')num='2'+num;
+  var url=x.method==='email'?'mailto:'+encodeURIComponent(x.contact).replace('%40','@')+'?subject='+encodeURIComponent('back in stock')+'&body='+encodeURIComponent(msg):'https://wa.me/'+num+'?text='+encodeURIComponent(msg);
+  return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.contact)+'</td><td>'+esc(item)+'</td><td>'+esc(x.size)+'</td><td>'+esc(x.color)+'</td><td>'+(remReady(x)?'<a class="btn" data-sent="'+x.id+'" target="_blank" rel="noopener" href="'+esc(url)+'">send '+x.method+'</a>':x.notified?'sent':'waiting for stock')+'</td></tr>'}).join('')+'</table></div>';
+}
+async function adminReminders(){var l=await loadReminders(),b=$('#arem');if(!b)return;b.innerHTML=!l?'<p class="noord">could not load reminders.</p>':l.length?remTable(l.reverse()):'<p class="noord">no reminder requests yet.</p>'}
+async function remindPopup(id){
+ var l=await loadReminders();if(!l)return;
+ l=l.filter(function(x){return x.product_id==id&&remReady(x)});if(!l.length)return;
+ var d=document.createElement('dialog');d.style.cssText='width:92%;max-width:760px;padding:20px';
+ d.innerHTML='<h3>'+l.length+' waiting for this restock. send them a reminder:</h3>'+remTable(l)+'<button type="button" class="btn ghost">close</button>';
+ document.body.appendChild(d);d.querySelector('button').onclick=function(){d.remove()};d.showModal();
+}
+document.addEventListener('click',function(e){
+ var a=e.target.closest('[data-sent]');if(!a)return;
+ sb.from('restock_requests').update({notified:true}).eq('id',a.dataset.sent).then(function(r){if(!r.error)a.textContent='sent (open again)'});
+});
 document.addEventListener('change',function(e){var c=e.target.closest('.card');if(c&&c.dataset.id)markCard(c)});
 
 /* cart */
@@ -1018,7 +1074,7 @@ function renderAdmin(){
   b.innerHTML='<a class="back" href="#admin">&larr; back to items</a><p class="eyebrow">admin</p><h1 class="ptitle">'+(p?'edit item':'add new item')+'</h1>'+itemForm(p);return;
  }
  var h='<p class="eyebrow">admin</p><h1 class="ptitle">hello, '+esc(admin())+'</h1><div class="cta" style="justify-content:flex-start"><a class="btn ghost" href="#home">view store</a><button class="btn ghost" id="alogout" type="button">log out</button></div>'
- +'<div class="tabs" style="margin-top:30px"><button class="tab" data-at="items" aria-pressed="'+(atab==='items')+'">items</button><button class="tab" data-at="orders" aria-pressed="'+(atab==='orders')+'">orders</button><button class="tab" data-at="promos" aria-pressed="'+(atab==='promos')+'">promo codes</button><button class="tab" data-at="finance" aria-pressed="'+(atab==='finance')+'">finance</button><button class="tab" data-at="inbox" aria-pressed="'+(atab==='inbox')+'">inbox</button><button class="tab" data-at="subs" aria-pressed="'+(atab==='subs')+'">sea notes</button></div>';
+ +'<div class="tabs" style="margin-top:30px"><button class="tab" data-at="items" aria-pressed="'+(atab==='items')+'">items</button><button class="tab" data-at="orders" aria-pressed="'+(atab==='orders')+'">orders</button><button class="tab" data-at="promos" aria-pressed="'+(atab==='promos')+'">promo codes</button><button class="tab" data-at="finance" aria-pressed="'+(atab==='finance')+'">finance</button><button class="tab" data-at="inbox" aria-pressed="'+(atab==='inbox')+'">inbox</button><button class="tab" data-at="subs" aria-pressed="'+(atab==='subs')+'">sea notes</button><button class="tab" data-at="rem" aria-pressed="'+(atab==='rem')+'">reminders</button></div>';
  if(atab==='items'){
   h+='<div class="cta" style="justify-content:flex-start;margin-bottom:18px"><a class="btn" href="#admin-new">+ add new item</a></div>';
   PRODUCTS.forEach(function(p){
@@ -1029,6 +1085,8 @@ function renderAdmin(){
   h+='<div id="aorders"><p class="noord">loading...</p></div>';setTimeout(adminOrders,0);
  }else if(atab==='promos'){
   h+='<div id="apromo"><p class="noord">loading...</p></div>';setTimeout(adminPromos,0);
+ }else if(atab==='rem'){
+  h+='<div id="arem"><p class="noord">loading...</p></div>';setTimeout(adminReminders,0);
  }else if(atab==='finance'){
   h+='<div id="afin"><p class="noord">loading...</p></div>';setTimeout(adminFinance,0);
  }else if(atab==='subs'){
@@ -1227,7 +1285,7 @@ $('#adminbox').addEventListener('click',async function(e){
   if(dr.error){toast('could not save. check that you are logged in as admin.');return}
   if(ex)Object.assign(ex,r);else{r.id=dr.data.id;PRODUCTS.push(r)}
   state={};renderAll();drawCart();
-  toast(r.name+(ex?' saved':' added'));location.hash='admin';
+  toast(r.name+(ex?' saved':' added'));location.hash='admin';if(ex)remindPopup(ex.id);
  }else if(a==='padd'){
   var pcode=cl($('#pc-code').value.trim().toUpperCase()),pty=$('#pc-type').value,pval=Math.round(+$('#pc-val').value);
   if(!/^[A-Z0-9_-]{3,20}$/.test(pcode)){toast('code: 3 to 20 letters or numbers, no spaces');return}
