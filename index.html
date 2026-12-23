@@ -478,9 +478,8 @@ function cardHtml(p){
  var s=state[p.id];if(s.c>=p.colors.length)s.c=0;
  return '<article class="card" data-id="'+p.id+'"><div class="thumb" style="background-color:'+p.bg+'">'+pic(p,s.c)+saleTag(p)+'</div><h3>'+p.name+'</h3>'
  +'<div class="meta"><span>'+p.label+'</span><b>'+priceHtml(p)+'</b></div>'
- +'<div class="row"><div class="sws">'+p.colors.map(function(c,i){return '<button class="sw" data-c="'+i+'" style="background:'+c[1]+'" aria-label="'+c[0]+'" aria-pressed="'+(i===s.c)+'"></button>'}).join('')+'</div>'
- +'<select aria-label="Size">'+p.sizes.map(function(z,i){return '<option'+(i===1?' selected':'')+'>'+z+'</option>'}).join('')+'</select></div>'
- +'<button class="add">add to bag</button></article>';
+ +'<div class="row"><div class="sws">'+p.colors.map(function(c,i){return '<button class="sw" data-c="'+i+'" style="background:'+c[1]+'" aria-label="'+c[0]+'" aria-pressed="'+(i===s.c)+'"></button>'}).join('')+'</div>'+'</div>'
+ +'</article>';
 }
 function renderInto(sel,list){$(sel).innerHTML=list.length?list.map(cardHtml).join(''):'<p class="noord">nothing here yet. check back soon.</p>';$(sel).querySelectorAll('.card').forEach(markCard)}
 function setFilter(){renderInto('#cards-women',PRODUCTS.filter(function(p){return grp(p)==='women'}))}
