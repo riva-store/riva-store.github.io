@@ -672,6 +672,7 @@ function drawCart(){
  $('#bag').textContent='bag ('+n+')';
  $('#total').textContent=money(total);
  $('#freebox').innerHTML=n?freeBar(total-discOf(total)):'';
+ var free=n>0&&total-discOf(total)>=FREE_MIN;if(free&&!wasFree)confetti();wasFree=free;
  if(!$('#page-checkout').hidden)updateCo();
  $('#checkout').disabled=!n;
 }
@@ -1068,6 +1069,21 @@ function renderCheckout(){
 /* little sailboat riding the tip of the free delivery bar */
 function boat(pct){
  return '<svg class="fboat" viewBox="0 0 32 28" aria-hidden="true" style="left:calc('+pct+'% - '+(pct*.32)+'px)"><path d="M16 1v19" stroke="currentColor" stroke-width="2" fill="none"/><path d="M18 3l11 15H18z" fill="var(--accent)"/><path d="M14 7L5 18h9z" fill="currentColor"/><path d="M2 21h28l-5 6H8z" fill="currentColor"/></svg>';
+}
+/* confetti once, each time the bag reaches free delivery */
+var wasFree=false;
+function confetti(){
+ if(!document.body.animate)return;
+ var box=document.createElement('div'),cols=['#1675a3','#2fa4bf','#ff8a7a','#ffd166','#7bd389','#c59bff'],w=innerWidth,h=innerHeight;
+ box.className='confetti';box.setAttribute('aria-hidden','true');
+ box.style.cssText='position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1000';
+ for(var i=0;i<120;i++){
+  var p=document.createElement('i'),x=Math.random()*w,drift=(Math.random()-.5)*220,turn=360+Math.random()*720;
+  p.style.cssText='position:absolute;top:-14px;left:'+x+'px;width:8px;height:13px;background:'+cols[i%cols.length]+(i%3?'':';border-radius:50%;height:8px');
+  box.appendChild(p);
+  p.animate([{transform:'translate(0,0) rotate(0)'},{transform:'translate('+drift+'px,'+(h+40)+'px) rotate('+turn+'deg)'}],{duration:1800+Math.random()*1400,delay:Math.random()*500,easing:'cubic-bezier(.25,.4,.6,1)',fill:'both'});
+ }
+ document.body.appendChild(box);setTimeout(function(){box.remove()},3800);
 }
 function freeBar(v){
  var left=FREE_MIN-v;
