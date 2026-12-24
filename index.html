@@ -321,7 +321,8 @@ img,svg{max-width:100%}
 }
 dialog[open]{position:fixed;inset:0;margin:auto;height:fit-content;max-height:90vh;overflow:auto}
 #annbar{background:var(--sea);color:#fff;text-align:center;padding:8px 14px;font-size:.9rem;font-weight:700;overflow-wrap:anywhere}
-.freebar{margin:8px 0 12px;font-size:.88rem}.freebar p{margin:0 0 6px}.freebar .fbar{width:100%;height:10px;border-radius:9px;border:1px solid var(--line);overflow:hidden}.freebar i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.freebar{margin:8px 0 12px;font-size:.88rem}.freebar p{margin:0 0 6px}.freebar .fbar{width:100%;height:10px;border-radius:9px;border:1px solid var(--line);overflow:hidden}.freebar .fsea{position:relative;padding-top:25px}.freebar .fboat{position:absolute;top:0;width:32px;height:28px;color:var(--ink);z-index:1}
+.freebar i{display:block;height:100%;background:var(--accent);transition:width .4s}
 </style>
 </head>
 <body>
@@ -1064,9 +1065,13 @@ function renderCheckout(){
  +'<div class="cosum" id="cosum"></div></div>';
  updateCo();
 }
+/* little sailboat riding the tip of the free delivery bar */
+function boat(pct){
+ return '<svg class="fboat" viewBox="0 0 32 28" aria-hidden="true" style="left:calc('+pct+'% - '+(pct*.32)+'px)"><path d="M16 1v19" stroke="currentColor" stroke-width="2" fill="none"/><path d="M18 3l11 15H18z" fill="var(--accent)"/><path d="M14 7L5 18h9z" fill="currentColor"/><path d="M2 21h28l-5 6H8z" fill="currentColor"/></svg>';
+}
 function freeBar(v){
  var left=FREE_MIN-v;
- return '<div class="freebar"><p>'+(left>0?'<b>'+money(left)+'</b> <span>left for free delivery</span>':'<span>you get free delivery!</span>')+'</p><div class="fbar" role="progressbar" aria-label="free delivery progress" aria-valuemin="0" aria-valuemax="'+FREE_MIN+'" aria-valuenow="'+Math.min(v,FREE_MIN)+'"><i style="width:'+Math.min(100,v/FREE_MIN*100)+'%"></i></div></div>';
+ return '<div class="freebar"><p>'+(left>0?'<b>'+money(left)+'</b> <span>left for free delivery</span>':'<span>you get free delivery!</span>')+'</p><div class="fsea">'+boat(Math.min(100,v/FREE_MIN*100))+'<div class="fbar" role="progressbar" aria-label="free delivery progress" aria-valuemin="0" aria-valuemax="'+FREE_MIN+'" aria-valuenow="'+Math.min(v,FREE_MIN)+'"><i style="width:'+Math.min(100,v/FREE_MIN*100)+'%"></i></div></div></div>';
 }
 function cartSub(){return cart.reduce(function(t,i){var p=PRODUCTS.filter(function(x){return x.id===i.id})[0];return t+priceOf(p)*i.qty},0)}
 function updateCo(){
