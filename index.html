@@ -199,7 +199,7 @@ nav ul a[aria-current="page"]{color:var(--accent);text-decoration:underline dash
 .news .deco{top:50%;margin-top:-80px;width:clamp(90px,12vw,160px)}.nl{left:6%}.nr{right:6%}
 .cdeco{display:flex;gap:14px;margin-top:30px;align-items:flex-end}
 .cd{flex:1;max-width:130px}
-.strip{overflow:hidden;border-block:2px dashed var(--line);background:var(--card);padding:14px 0}
+.strip{min-height:96px;overflow:hidden;border-block:2px dashed var(--line);background:var(--card);padding:14px 0}
 .track{display:flex;align-items:center;gap:46px;width:max-content;animation:mq 45s linear infinite}
 .track svg{height:64px;width:64px;flex:none}
 .track em{font-family:var(--serif);font-style:normal;font-size:1.3rem;color:var(--accent);white-space:nowrap}
@@ -327,10 +327,12 @@ dialog[open]{position:fixed;inset:0;margin:auto;height:fit-content;max-height:90
 #annbar{background:var(--sea);color:#fff;text-align:center;padding:14px 16px;font-size:1.1rem;font-weight:700;overflow-wrap:anywhere}
 .freebar{margin:8px 0 12px;font-size:.88rem}.freebar p{margin:0 0 6px}.freebar .fbar{width:100%;height:10px;border-radius:9px;border:1px solid var(--line);overflow:hidden}.freebar .fsea{position:relative;padding-top:25px}.freebar .fboat{position:absolute;top:0;width:32px;height:28px;color:var(--ink);z-index:1}
 .freebar i{display:block;height:100%;background:var(--accent);transition:width .4s}
+#annbar.late{position:fixed;left:0;right:0;bottom:0;z-index:25;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
 <div id="annbar" role="region" aria-label="announcement" hidden></div>
+<script>try{var a=JSON.parse(localStorage.getItem('ann'));var t=a&&((localStorage.getItem('lang')==='ar'&&a.ar)||a.en);if(t&&location.hash.indexOf('#admin')!==0){var b=document.getElementById('annbar');b.textContent=t;b.hidden=false}}catch(e){}</script>
 <header><div class="wrap"><nav>
   <a class="logo" href="#home">Riva<span>.</span></a>
   <ul id="menu">
@@ -1990,14 +1992,15 @@ void main(){
 /* announcement bar: the text is written by admins and saved in supabase (site_settings) */
 var ann={en:'',ar:''};
 function showAnn(){
+ if(!ann.loaded)return;try{localStorage.setItem('ann',JSON.stringify(ann))}catch(e){}
  var el=$('#annbar'),t=(document.documentElement.lang==='ar'&&ann.ar)||ann.en;
- if(el.textContent!==t)el.textContent=t;el.hidden=!t;
+ if(el.textContent!==t)el.textContent=t;if(el.hidden&&t&&ann.loaded&&!el.dataset.seen)el.classList.add('late');if(t)el.dataset.seen=1;el.hidden=!t;
 }
 async function loadAnn(){
  if(!sb)return false;
  var r=await sb.from('site_settings').select('value').eq('key','announcement').maybeSingle();
  if(r.error)return false;
- ann={en:(r.data&&r.data.value.en)||'',ar:(r.data&&r.data.value.ar)||''};showAnn();return true;
+ ann={en:(r.data&&r.data.value.en)||'',ar:(r.data&&r.data.value.ar)||'',loaded:true};showAnn();return true;
 }
 async function adminAnn(){
  var ok=await loadAnn(),box=$('#aann');if(!box)return;
@@ -2009,7 +2012,7 @@ async function adminAnn(){
   var r=await sb.from('site_settings').upsert({key:'announcement',value:v,updated_at:new Date().toISOString()});
   this.disabled=false;
   if(r.error){toast('could not save the announcement');return}
-  ann=v;showAnn();toast(v.en?'announcement saved':'announcement hidden');
+  ann=v;ann.loaded=true;showAnn();toast(v.en?'announcement saved':'announcement hidden');
  };
 }
 
