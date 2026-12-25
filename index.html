@@ -357,7 +357,7 @@ dialog[open]{position:fixed;inset:0;margin:auto;height:fit-content;max-height:90
   <p class="sub pop">One pieces and trunks that move with you from the first dip to the last golden hour.</p>
   <div class="cta"><a class="btn pop" href="#women">shop women</a><a class="btn ghost pop" href="#men">shop men</a></div>
 </div></section>
-
+<script>(function(h,c){var n=h>=19||h<5?'night':h>=16?'sunset':h>=8?'day':'sunrise';c.add('tod-'+n);if(n==='night'||n==='sunset')c.add('sv-dark')})(new Date().getHours(),document.querySelector('.hero').classList)</script>
 
 <section class="strip" aria-hidden="true"><div class="track" id="track"></div></section>
 <section class="cats"><div class="wrap"><div class="catgrid">
@@ -442,8 +442,10 @@ dialog[open]{position:fixed;inset:0;margin:auto;height:fit-content;max-height:90
 </aside>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js">});
+</script>
 <script>
+document.addEventListener("DOMContentLoaded",function(){
 var FREE_MIN=2000; /* free delivery from this amount (the database uses the same number) */
 (function(){
 var $=function(s){return document.querySelector(s)};
@@ -1585,8 +1587,8 @@ function popHero(){
  hero.querySelectorAll('.pop').forEach(function(el,i){
   var b=el.getBoundingClientRect(),dx=cx-(b.left+b.width/2),dy=cy-(b.top+b.height/2);
   el.animate([
-   {transform:'translate('+dx+'px,'+dy+'px) scale(0)',opacity:0},
-   {transform:'translate(0,0) scale(1)',opacity:1}
+   {transform:'translate('+dx*.12+'px,'+dy*.12+'px) scale(.92)'},
+   {transform:'translate(0,0) scale(1)'}
   ],{duration:850,delay:200+i*120,easing:'cubic-bezier(.34,1.56,.64,1)',fill:'backwards'});
  });
 }
@@ -2066,8 +2068,10 @@ initOcean();
  renderAll();drawCart();updateAuthUI();route();
 })();
 })();
+});
 </script>
 <script>
+document.addEventListener("DOMContentLoaded",function(){
 /* arabic / english for customers. english is the default, admin stays english */
 (function(){
 var D={};('home=الرئيسية|women=نساء|men=رجال|contact us=اتصل بنا|log in=تسجيل الدخول|summer collection=مجموعة الصيف|made=صُنع|for=لأجل|the=أجمل|salty=ساعات|hours.=البحر.|shop women=تسوقي للنساء|shop men=تسوق للرجال|shop=تسوق|for her=نساء|item color=لون القطعة|text color=لون النص|any color=أي لون|add text=أضف نصاً|font=الخط|text size=حجم النص|classic=كلاسيكي|elegant=أنيق|bold=عريض|handwritten=خط اليد|typewriter=آلة كاتبة|drag the text or picture to move it.=اسحب النص أو الصورة لتحريكها.|one piece=مايوه قطعة واحدة|add a picture=أضف صورة|picture size=حجم الصورة|drag the picture to move it.=اسحب الصورة لتحريكها.|remove picture=إزالة الصورة|admin preview=معاينة المشرف|customization=التصميم الخاص|(coming soon)=(قريباً)|customization is coming soon=التصميم الخاص قريباً|for him=رجال|one pieces=مايوهات قطعة واحدة|swim trunks and board shorts=شورتات السباحة|one pieces and trunks that move with you from the first dip to the last golden hour.=مايوهات وشورتات تتحرك معك من أول غطسة حتى الغروب.|bestsellers=الأكثر مبيعاً|sign up for=اشترك في|sea notes=رسائل البحر|first access to drops and restocks, plus 10% off your first order.=كن أول من يعرف بالجديد، وخصم 10% على أول طلب.|subscribe=اشترك|women\'s swimwear=ملابس سباحة نسائية|men\'s swimwear=ملابس سباحة رجالية|one pieces made to move, stretch and dry fast.=مايوهات مرنة وسريعة الجفاف.|swim trunks and board shorts built for the beach and beyond.=شورتات سباحة للشاطئ وأكثر.|say hello=قل مرحباً|contact=اتصل|us=بنا|email=البريد الإلكتروني|phone 1=هاتف 1|phone 2=هاتف 2|phone=الهاتف|hours=مواعيد العمل|sun to thu, 10am to 6pm (cairo)=الأحد إلى الخميس، 10ص إلى 6م (القاهرة)|your name=اسمك|your email=بريدك الإلكتروني|your phone number=رقم هاتفك|topic=الموضوع|an order=طلب|sizing help=المقاسات|returns=المرتجعات|wholesale or collab=جملة أو تعاون|something else=موضوع آخر|message=الرسالة|send message=إرسال|help=مساعدة|shipping policy=سياسة الشحن|return & exchange policy=سياسة الاسترجاع والاستبدال|track your order=تتبع طلبك|track order=تتبع الطلب|order number=رقم الطلب|phone number used on the order=رقم الهاتف المستخدم في الطلب|show status=عرض الحالة|swimwear for salty hair and slow afternoons.=ملابس سباحة لأيام البحر الهادئة.|size guide=دليل المقاسات|shipping=الشحن|follow=تابعنا|your bag=حقيبتك|subtotal=المجموع الفرعي|checkout=إتمام الشراء|add to bag=أضف إلى الحقيبة|sold out=نفدت الكمية|will be restocked soon=سيتوفر قريباً|alert me when restocked=أعلمني عند توفره|color and size=اللون والمقاس|alert me by=أعلمني عبر|whatsapp=واتساب|alert me=أعلمني|close=إغلاق|cancel=إلغاء|delete=حذف|remove=إزالة|size=المقاس|color=اللون|your bag is empty.=حقيبتك فارغة.|your bag is empty=حقيبتك فارغة|go find something salty.=اكتشف مجموعتنا.|add something salty first.=أضف منتجاً أولاً.|create account=إنشاء حساب|create an account=إنشاء حساب|name=الاسم|phone (whatsapp)=الهاتف (واتساب)|password=كلمة المرور|forgot password?=نسيت كلمة المرور؟|choose a new password=اختر كلمة مرور جديدة|new password=كلمة المرور الجديدة|save password=حفظ|my account=حسابي|log out=تسجيل الخروج|delete my account=حذف حسابي|delete account=حذف الحساب|type delete to confirm=اكتب delete للتأكيد|your orders=طلباتك|your order=طلبك|loading...=جار التحميل...|almost there=خطوة أخيرة|delivery details=بيانات التوصيل|full name=الاسم بالكامل|address=العنوان|city=المحافظة|choose your city=اختر المحافظة|payment method=طريقة الدفع|apply=تطبيق|delivery=التوصيل|total=الإجمالي|place order=تأكيد الطلب|this email or phone number can\'t be used.=لا يمكن استخدام هذا البريد أو رقم الهاتف.|this account is blocked.=هذا الحساب محظور.|we can\'t accept this order. please contact us.=لا يمكننا قبول هذا الطلب. يرجى التواصل معنا.|free delivery from egp 2,000.=توصيل مجاني للطلبات من 2,000 ج.م.|left for free delivery=متبقية للتوصيل المجاني|you get free delivery!=حصلت على توصيل مجاني!|view your orders=عرض طلباتك|log in or sign up=سجل الدخول أو أنشئ حساباً|order placed=تم الطلب|thank you!=شكراً لك!|order number:=رقم الطلب:|back to the shop=العودة للمتجر|your order is on its way=طلبك في الطريق|description=الوصف|nothing here yet. check back soon.=لا توجد منتجات بعد. عد قريباً.|log in or create an account first, then press alert me when restocked.=|please log in or create an account first, then press alert me when restocked.=سجل الدخول أو أنشئ حساباً أولاً، ثم اضغط أعلمني عند توفره.|an email has been sent to you to reset your password. check your spam too.=تم إرسال رسالة إلى بريدك لإعادة تعيين كلمة المرور. تحقق من الرسائل غير المرغوبة أيضاً.|no more in stock=لا توجد كمية إضافية|we will alert you=سنعلمك|please enter your name=من فضلك أدخل اسمك').split('|').forEach(function(x){var i=x.indexOf('=');D[x.slice(0,i)]=x.slice(i+1)});
@@ -2113,8 +2117,10 @@ document.head.appendChild(css);
 new MutationObserver(function(l){l.forEach(function(m){if(m.type==='characterData')node(m.target);else m.addedNodes.forEach(walk)})}).observe(document.body,{childList:true,subtree:true,characterData:true});
 addEventListener('hashchange',function(){setTimeout(apply,0)});apply();
 })();
+});
 </script>
 <script>
+document.addEventListener("DOMContentLoaded",function(){
 /* customization designer (admin preview). the picture stays in this browser only */
 (function(){
 var box=document.querySelector('#page-customize .wrap');if(!box)return;
@@ -2175,6 +2181,7 @@ svg.addEventListener('pointermove',function(e){if(!drag)return;var p=new DOMPoin
 svg.addEventListener('pointerup',function(){drag=''});svg.addEventListener('pointercancel',function(){drag=''});
 draw();
 })();
+});
 </script>
 </body>
 </html>
