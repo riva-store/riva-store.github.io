@@ -1054,17 +1054,20 @@ var ZONES=[
 function shipFee(c){for(var i=0;i<ZONES.length;i++)if(ZONES[i][2].indexOf(c)>-1)return ZONES[i][1];return null}
 var REWARDS=[['p10',1000,'10% off'],['p20',2000,'20% off'],['p30',3000,'30% off'],['p40',4000,'40% off'],['ship',500,'free delivery']];
 async function loadBal(){
- var b=null;
- if(sb&&me()){try{var r=await sb.rpc('my_points');if(!r.error&&r.data)b=r.data.balance}catch(e){}}
+ var b=null;co.codes=[];
+ if(sb&&me()){try{var r=await sb.rpc('my_points');if(!r.error&&r.data){b=r.data.balance;co.codes=r.data.codes||[]}}catch(e){}}
  co.bal=b;if(b===null)co.r='';
  if(!$('#page-checkout').hidden&&cart.length)updateCo();
 }
 function rewardBox(sub){
- if(!me())return '<p style="font-size:.88rem">log in to earn and use points.</p>';
- if(co.bal==null)return '';
- var ok=REWARDS.filter(function(x){return co.bal>=x[1]&&!(x[0]==='ship'&&sub-discOf(sub)>=FREE_MIN)});
- return '<div style="margin:10px 0;font-size:.9rem"><p><span>your points:</span> <b>'+co.bal+'</b></p>'+(ok.length?'<label style="display:block">use points<select id="rew" style="width:100%"><option value="">do not use points</option>'+ok.map(function(x){return '<option value="'+x[0]+'"'+(co.r===x[0]?' selected':'')+'>'+x[2]+' ('+x[1]+')</option>'}).join('')+'</select></label><p style="color:var(--muted);font-size:.8rem">one reward per order: a promo code or points.</p>':'')+'</div>';
+ var earn=Math.max(0,sub-discOf(sub)),box='<div style="margin:10px 0;padding:12px;border:2px dashed var(--line);border-radius:10px;font-size:.9rem">';
+ if(!me())return box+'<p><span>log in before ordering to get</span> <b>'+earn+'</b> <span>points.</span></p><button class="btn ghost" type="button" data-auth="login">log in or sign up</button></div>';
+ var h=box+'<p><span>you will get</span> <b>'+earn+'</b> <span>points when this order is delivered.</span></p>';
+ if(co.bal>0)h+='<p><span>reminder, you have</span> <b>'+co.bal+'</b> <span>points.</span> <a href="#points" style="text-decoration:underline;font-weight:700">go to points</a></p>';
+ (co.codes||[]).forEach(function(c){h+='<div class="corow"><span><span>'+rewardName(c)+'</span> <b>'+esc(c.code)+'</b></span><button class="btn ghost" type="button" data-use="'+esc(c.code)+'" style="padding:6px 12px">use code</button></div>'});
+ return h+'</div>';
 }
+function rewardName(c){return c.type==='ship'?'free delivery':c.value+'% off'}
 function discOf(sub){if(co.r&&co.r!=='ship')return Math.round(sub*(+co.r.slice(1))/100);var c=co.p;if(!c||c.type==='ship')return 0;return Math.min(sub,c.type==='percent'?Math.round(sub*c.value/100):c.value)}
 async function applyPromo(){
  var inp=$('#pcode');if(!inp)return;var code=inp.value.trim().toUpperCase();co.t=code;
@@ -1147,7 +1150,7 @@ $('#cobox').addEventListener('click',function(e){
 });
 $('#cobox').addEventListener('change',function(e){if(e.target.id==='agree')co.a=e.target.checked;if(e.target.name==='city')updateCo()});
 $('#cobox').addEventListener('keydown',function(e){if(e.target.id==='pcode'&&e.key==='Enter'){e.preventDefault();applyPromo()}});
-$('#cobox').addEventListener('change',function(e){if(e.target.id==='rew'){co.r=e.target.value;if(co.r){co.p=null;co.t='';co.m=''}updateCo()}});
+$('#cobox').addEventListener('click',function(e){var u=e.target.closest('[data-use]');if(u){$('#pcode').value=u.dataset.use;applyPromo()}});
 $('#cobox').addEventListener('input',function(e){
  if(e.target.id!=='pcode')return;
  var v=e.target.value.trim().toUpperCase();co.t=v;
@@ -1311,6 +1314,7 @@ async function adminOrders(){
  drawOrders();
 }
 async function adminPromos(){
+ var personal=function(x){return !x.owner_user};
  var box=$('#apromo');if(!box)return;
  var r=await sb.from('promos').select('*').order('code');
  if(r.error){box.innerHTML='<p class="noord">could not load promo codes.</p>';return}
@@ -1321,8 +1325,8 @@ async function adminPromos(){
  +'<label>how often<select id="pc-once"><option value="">every time</option><option value="1">one time per customer</option></select></label>'
  +'<label>who is this promo code for<select id="pc-owner"><option value="brand">the brand</option><option value="admin">me ('+esc(admin())+')</option></select></label></div>'
  +'<div class="arow"><button class="btn" data-a="padd" type="button">add promo code</button></div></div>';
- h+=r.data.map(function(x){return '<div class="prow'+(x.active?'':' off')+'" data-code="'+esc(x.code)+'"><span><b>'+esc(x.code)+'</b> &middot; '+(x.type==='ship'?'free delivery':x.type==='percent'?x.value+'% off':money(x.value)+' off')+' &middot; '+(x.once?'one time per customer':'every time')+' &middot; '+(x.owner==='admin'?'by '+esc(x.owner_name||'admin'):'for the brand')+' &middot; '+(x.active?'active':'turned off')+'</span><span class="arow" style="margin:0"><button class="btn ghost" data-a="ptog" type="button">'+(x.active?'turn off':'turn on')+'</button><button class="btn ghost" data-a="pdel" type="button">remove</button></span></div>'}).join('');
- if(!r.data.length)h+='<p class="noord" style="margin-top:14px">no promo codes yet. add one above.</p>';
+ h+=r.data.filter(personal).map(function(x){return '<div class="prow'+(x.active?'':' off')+'" data-code="'+esc(x.code)+'"><span><b>'+esc(x.code)+'</b> &middot; '+(x.type==='ship'?'free delivery':x.type==='percent'?x.value+'% off':money(x.value)+' off')+' &middot; '+(x.once?'one time per customer':'every time')+' &middot; '+(x.owner==='admin'?'by '+esc(x.owner_name||'admin'):'for the brand')+' &middot; '+(x.active?'active':'turned off')+'</span><span class="arow" style="margin:0"><button class="btn ghost" data-a="ptog" type="button">'+(x.active?'turn off':'turn on')+'</button><button class="btn ghost" data-a="pdel" type="button">remove</button></span></div>'}).join('');
+ if(!r.data.filter(personal).length)h+='<p class="noord" style="margin-top:14px">no promo codes yet. add one above.</p>';
  var l=await loadLosses(r.data);
  box.innerHTML=h+l;
 }
@@ -2004,17 +2008,28 @@ setTimeout(function(){new MutationObserver(showAnn).observe(document.documentEle
 async function renderPoints(){
  var box=$('#ptbox');
  var head='<p class="eyebrow">rewards</p><h1 class="ptitle">points</h1>';
- var how='<h2>how it works</h2><p>you get 1 point for every pound you spend on items, added when your order is delivered.</p><p>joining sea notes gives you 250 points.</p><p>use one reward per order: a promo code or points.</p><h2>rewards</h2>'
-  +REWARDS.slice().sort(function(a,b){return a[1]-b[1]}).map(function(x){return '<div class="corow"><span>'+x[2]+'</span><b>'+x[1]+'</b></div>'}).join('');
+ var how='<h2>how it works</h2><p>you get 1 point for every pound you spend on items, added when your order is delivered.</p><p>joining sea notes gives you 250 points.</p><p>buy a code with your points. it works only on your account, once. one code per order.</p><h2>rewards</h2>'
+  +REWARDS.slice().sort(function(a,b){return a[1]-b[1]}).map(function(x){return '<div class="corow"><span>'+x[2]+'</span><span><b>'+x[1]+'</b> <button class="btn ghost" type="button" data-buy="'+x[0]+'" data-cost="'+x[1]+'" style="padding:6px 14px;margin-left:8px">buy</button></span></div>'}).join('');
  if(!me()){box.innerHTML=head+'<p>log in to see your points.</p><div class="cta" style="justify-content:flex-start"><button class="btn" type="button" data-auth="login">log in or sign up</button></div>'+how;return}
  box.innerHTML=head+'<p class="noord">loading...</p>'+how;
  var r;try{r=await sb.rpc('my_points')}catch(e){r={error:e}}
  if(r.error||!r.data){box.innerHTML=head+'<p class="noord">could not load your points.</p>'+how;return}
- var d=r.data,label={order:'order',used:'used on order',sea:'sea notes bonus'};
- box.innerHTML=head+'<p><span>your points:</span> <b style="font-size:2rem">'+d.balance+'</b></p>'+(d.pending?'<p><span>waiting for delivery:</span> <b>'+d.pending+'</b></p>':'')+how
+ var d=r.data,label={order:'order',used:'used on order',sea:'sea notes bonus',bought:'bought code'};
+ var codes='<h2>your codes</h2>'+((d.codes||[]).length?d.codes.map(function(c){return '<div class="corow"><span>'+rewardName(c)+'</span><b style="user-select:all">'+esc(c.code)+'</b></div>'}).join(''):'<p class="noord">no codes yet.</p>');
+ box.innerHTML=head+'<p><span>your points:</span> <b style="font-size:2rem">'+d.balance+'</b></p>'+(d.pending?'<p><span>waiting for delivery:</span> <b>'+d.pending+'</b></p>':'')+codes+how
   +'<h2>history</h2>'+(d.history.length?d.history.map(function(h){return '<div class="corow"><span><span>'+label[h.kind]+'</span> '+esc(h.no||'')+'</span><b>'+(h.points>0?'+':'')+h.points+'</b></div>'}).join(''):'<p class="noord">no points yet.</p>');
 }
-$('#ptbox').addEventListener('click',function(e){var a=e.target.closest('[data-auth]');if(a)openAuth(a.dataset.auth)});
+$('#ptbox').addEventListener('click',async function(e){
+ var a=e.target.closest('[data-auth]');if(a){openAuth(a.dataset.auth);return}
+ var b=e.target.closest('[data-buy]');if(!b)return;
+ if(!me()){openAuth('login');return}
+ if(!sure(b))return;
+ b.disabled=true;
+ var r;try{r=await sb.rpc('buy_reward',{p_reward:b.dataset.buy})}catch(x){r={error:x}}
+ b.disabled=false;
+ if(r.error){toast(/not enough points/.test(r.error.message)?'you do not have enough points.':'could not buy the code. try again.');return}
+ toast('code added to your codes');await renderPoints();scrollTo(0,0);
+});
 
 async function adminSubs(){
  var box=$('#asubs');if(!box)return;
@@ -2053,6 +2068,7 @@ var D={};('home=الرئيسية|women=نساء|men=رجال|contact us=اتصل
 (["questions about sizing, an order, or a collab? send us a message and we'll reply within a day.=لديك سؤال عن المقاسات أو طلبك أو تعاون؟ راسلنا وسنرد خلال يوم.", "men's trunks=شورتات رجالي", "made with love by the sea=صُنع بحب بجوار البحر", "type the word delete first.=اكتب كلمة delete أولاً.", "could not delete.=تعذر الحذف.", "this removes your account for good. orders you already placed are still processed and kept in our records.=سيتم حذف حسابك نهائياً. طلباتك السابقة سيتم تنفيذها وتبقى في سجلاتنا.", "your account was deleted=تم حذف حسابك", "your account has no phone number yet. add it once=لا يوجد رقم هاتف في حسابك، أضفه مرة واحدة", "password must be at least 6 characters.=كلمة المرور 6 أحرف على الأقل.", "password changed=تم تغيير كلمة المرور", "writing your message...=جار كتابة رسالتك...", "rolling it up...=جار لفها...", "sliding it into the bottle...=داخل الزجاجة...", "corking it...=إغلاق الزجاجة...", "off it goes...=في الطريق...", "sent! your message is on its way.=تم الإرسال! رسالتك في الطريق.", "accounts are not set up yet.=الحسابات غير متاحة بعد.", "please enter your name.=من فضلك أدخل اسمك.", "please enter a valid email.=أدخل بريداً إلكترونياً صحيحاً.", "please enter a valid phone number.=أدخل رقم هاتف صحيحاً.", "please check your email=تحقق من بريدك الإلكتروني", "please check your number=تحقق من رقمك", "an account with this email already exists. try logging in.=يوجد حساب بهذا البريد. جرّب تسجيل الدخول.", "check your email to confirm your account, then log in.=أكد حسابك من بريدك ثم سجل الدخول.", "incorrect email or password.=البريد أو كلمة المرور غير صحيحة.", "type your email above first.=اكتب بريدك أولاً.", "could not send the email. please contact us.=تعذر الإرسال. تواصل معنا.", "create my account=إنشاء حسابي", "welcome back=أهلاً بعودتك", "no orders yet. when you check out while logged in, they appear here.=لا توجد طلبات بعد. ستظهر هنا طلباتك وأنت مسجل الدخول.", "you have been logged out=تم تسجيل الخروج", "could not sign you up. please try again.=تعذر التسجيل. حاول مرة أخرى.", "coming soon=قريباً", "best seller=الأكثر مبيعاً", "this order was cancelled.=تم إلغاء هذا الطلب.", "this updates by itself.=يتم التحديث تلقائياً.", "we could not find that order. check the order number and phone.=لم نجد الطلب. تحقق من رقم الطلب والهاتف.", "that code is not valid.=الكود غير صحيح.", "code applied.=تم تطبيق الكود.", "press apply to use this code.=اضغط تطبيق لاستخدام الكود.", "please choose your city from the list.=اختر محافظتك من القائمة.", "could not place your order. please check your details and try again.=تعذر إتمام الطلب. راجع بياناتك وحاول مرة أخرى.", "cash on delivery=الدفع عند الاستلام", "pay cash on delivery.=ادفع نقداً عند الاستلام.", "pay now=ادفع الآن", "promo code=كود الخصم", "discount=الخصم", "free=مجاني", "new=جديد", "confirmed=تم التأكيد", "shipped=تم الشحن", "delivered=تم التوصيل", "cancelled=ملغي", "type=النوع", "cairo=القاهرة", "giza=الجيزة", "alexandria=الإسكندرية", "region=المنطقة", "covered governorates=المحافظات", "shipping fee=رسوم الشحن", "estimated delivery time*=مدة التوصيل المتوقعة*", "cairo & giza=القاهرة والجيزة", "delta & canal=الدلتا والقناة", "upper egypt & far regions=الصعيد والمحافظات البعيدة", "2–3 business days=2–3 أيام عمل", "3–5 business days=3–5 أيام عمل", "4–6 business days=4–6 أيام عمل", "questions?=أسئلة؟"]).forEach(function(x){var i=x.indexOf('=');D[x.slice(0,i)]=x.slice(i+1)});
 ([["i accept the", "أوافق على"], ["sea notes policy", "سياسة النشرة البحرية"], ["and agree to get emails and updates from riva.", "وأوافق على استلام الرسائل والتحديثات من Riva."], ["please accept the sea notes policy first.", "يرجى الموافقة على سياسة النشرة البحرية أولاً."], ["1. what you agree to", "١. على ماذا توافق"], ["by ticking the box and subscribing, you accept that riva will send you emails and updates.", "بتحديد المربع والاشتراك، فإنك توافق على أن ترسل لك Riva رسائل وتحديثات."], ["2. what we send", "٢. ماذا نرسل"], ["new drops, restocks, offers, discount codes and news about riva.", "المنتجات الجديدة وإعادة التوفر والعروض وأكواد الخصم وأخبار Riva."], ["3. your email", "٣. بريدك الإلكتروني"], ["we keep your email address to send you these messages. we use an email service to deliver them, and we do not sell your address.", "نحتفظ ببريدك لنرسل لك هذه الرسائل. نستخدم خدمة بريد لتوصيلها، ولا نبيع عنوانك."], ["4. unsubscribing", "٤. إلغاء الاشتراك"], ["you can stop at any time using the unsubscribe link at the bottom of our emails, or by contacting us at shipping.riva@gmail.com.", "يمكنك الإيقاف في أي وقت من رابط إلغاء الاشتراك أسفل رسائلنا، أو بمراسلتنا على shipping.riva@gmail.com."]]).forEach(function(p){D[p[0]]=p[1]});
 ([["points", "النقاط"], ["rewards", "المكافآت"], ["how it works", "كيف تعمل"], ["you get 1 point for every pound you spend on items, added when your order is delivered.", "تحصل على نقطة مقابل كل جنيه تنفقه على المنتجات، وتضاف عند توصيل طلبك."], ["joining sea notes gives you 250 points.", "الاشتراك في النشرة البحرية يمنحك 250 نقطة."], ["use one reward per order: a promo code or points.", "مكافأة واحدة لكل طلب: كود خصم أو نقاط."], ["10% off", "خصم 10%"], ["20% off", "خصم 20%"], ["30% off", "خصم 30%"], ["40% off", "خصم 40%"], ["free delivery", "توصيل مجاني"], ["log in to see your points.", "سجل الدخول لرؤية نقاطك."], ["log in or sign up", "تسجيل الدخول أو إنشاء حساب"], ["your points:", "نقاطك:"], ["waiting for delivery:", "في انتظار التوصيل:"], ["history", "السجل"], ["order", "طلب"], ["used on order", "استخدمت في طلب"], ["sea notes bonus", "مكافأة النشرة البحرية"], ["no points yet.", "لا توجد نقاط بعد."], ["could not load your points.", "تعذر تحميل نقاطك."], ["log in to earn and use points.", "سجل الدخول لكسب واستخدام النقاط."], ["use points", "استخدم النقاط"], ["do not use points", "بدون استخدام النقاط"], ["one reward per order: a promo code or points.", "مكافأة واحدة لكل طلب: كود خصم أو نقاط."], ["you do not have enough points.", "ليس لديك نقاط كافية."], ["delivery is already free. choose another reward.", "التوصيل مجاني بالفعل. اختر مكافأة أخرى."], ["first access to drops and restocks, plus 250 points.", "كن أول من يعرف بالمنتجات الجديدة، مع 250 نقطة."], ["you're in! log in with this email to get your 250 points.", "تم اشتراكك! سجل الدخول بهذا البريد للحصول على 250 نقطة."]]).forEach(function(p){D[p[0]]=p[1]});
+([["log in before ordering to get", "سجل الدخول قبل الطلب لتحصل على"], ["points.", "نقطة."], ["you will get", "ستحصل على"], ["points when this order is delivered.", "نقطة عند توصيل هذا الطلب."], ["reminder, you have", "تذكير، لديك"], ["go to points", "اذهب إلى النقاط"], ["use code", "استخدم الكود"], ["buy", "شراء"], ["your codes", "أكوادك"], ["no codes yet.", "لا توجد أكواد بعد."], ["bought code", "شراء كود"], ["code added to your codes", "تمت إضافة الكود إلى أكوادك"], ["could not buy the code. try again.", "تعذر شراء الكود. حاول مرة أخرى."], ["buy a code with your points. it works only on your account, once. one code per order.", "اشترِ كوداً بنقاطك. يعمل على حسابك فقط ولمرة واحدة. كود واحد لكل طلب."]]).forEach(function(p){D[p[0]]=p[1]});
 var ar=false;try{ar=localStorage.getItem('lang')==='ar'}catch(e){}
 function on(){return ar&&location.hash.indexOf('#admin')!==0}
 function word(t){
