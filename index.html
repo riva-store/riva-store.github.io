@@ -11,7 +11,11 @@
 <meta property="og:title" content="Riva | swimwear">
 <meta property="og:description" content="Summer swimwear and beachwear, delivered across Egypt.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Gloock&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://qctxfkkrntcbqryckftt.supabase.co" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Gloock&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{--bg:#e8f4f7;--ink:#0d2b3e;--muted:#4a6b7c;--card:#f5fbfc;--accent:#1676a3;--on:#fff;--sea:#0b4a6a;--ray:rgba(22,118,163,.1);--hray:rgba(30,84,150,.34);--line:rgba(13,43,62,.3);
 --serif:'Gloock',Georgia,serif;--sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
@@ -469,7 +473,7 @@ function saleTag(p){var n=onSale(p)?Math.round((1-p.sale/p.price)*100):0;return 
 var slug=function(t){return String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')};
 /* PREVIEW PHOTOS: free stock images (Shopify Burst, Creative Commons) so you can see the layout.
    Set USE_PREVIEW=false or add your own files to the images folder to replace them. */
-var USE_PREVIEW=true,BURST='https://burst.shopifycdn.com/photos/',BQ='.jpg?width=900&format=pjpg&exif=0&iptc=0';
+var USE_PREVIEW=true,BURST='https://burst.shopifycdn.com/photos/',BQ='.jpg?width=700&format=pjpg&exif=0&iptc=0';
 var PREVIEW={
  'the-sea-duo':'black-bikini-product','the-bandeau':'woman-in-a-swimsuit-shields-her-eyes-from-the-sun',
  'the-scoop':'woman-in-striped-bathing-suit-takes-a-beach-selfie','the-wrap':'person-in-a-swimsuit-sits-on-a-wet-sandy-beach',
@@ -477,7 +481,7 @@ var PREVIEW={
  'women':'woman-walks-towards-the-camera-on-a-beach','men':'a-man-floats-on-his-back-in-clear-blue-water'
 };
 function prev(k){return USE_PREVIEW&&PREVIEW[k]?BURST+PREVIEW[k]+BQ:''}
-function ph(src,alt2,type,hex,alt,pv){return '<img class="ph" referrerpolicy="no-referrer" src="'+src+'" data-alt="'+(alt2||'')+'" data-prev="'+(pv||'')+'" data-step="'+(alt2?1:2)+'" data-type="'+type+'" data-hex="'+hex+'" alt="'+alt+'">'}
+function ph(src,alt2,type,hex,alt,pv){return '<img class="ph" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+src+'" data-alt="'+(alt2||'')+'" data-prev="'+(pv||'')+'" data-step="'+(alt2?1:2)+'" data-type="'+type+'" data-hex="'+hex+'" alt="'+alt+'">'}
 function imgList(p,ci){
  var c=p.colors,own=c[ci]&&c[ci][2];if(own&&own.length)return own;
  for(var i=0;i<c.length;i++)if(c[i][2]&&c[i][2].length)return c[i][2];
@@ -1918,11 +1922,11 @@ void main(){
  var still=false; /* the sea moves for every visitor */
  var t0=performance.now(),running=false,visible=true,mt=[0,0],mc=[0,0];
  /* adaptive resolution: starts sharp, steps down only if the GPU can't keep up */
- var q=Math.min(window.devicePixelRatio||1,1),qMin=.6,fN=0,fAcc=0,last=0;
+ var q=.75,qMin=.45,drawn=0,fN=0,fAcc=0,last=0;
  function fail(){cv.style.display='none';running=false}
  function sh(type,src){var o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(o));return null}return o}
  function build(){
-  gl=cv.getContext('webgl',{antialias:false,alpha:false,depth:false,stencil:false});
+  gl=cv.getContext('webgl',{antialias:false,alpha:false,depth:false,stencil:false,failIfMajorPerformanceCaveat:true});
   if(!gl){fail();return false}
   var v=sh(gl.VERTEX_SHADER,VS),f=sh(gl.FRAGMENT_SHADER,FS);if(!v||!f){fail();return false}
   pr=gl.createProgram();gl.attachShader(pr,v);gl.attachShader(pr,f);gl.linkProgram(pr);
@@ -1934,6 +1938,7 @@ void main(){
   uRes=gl.getUniformLocation(pr,'uRes');uT=gl.getUniformLocation(pr,'uT');['uNight','uSunY','uZen','uHor','uSC','uSP','uAmb'].forEach(function(n){U[n]=gl.getUniformLocation(pr,n)});uM=gl.getUniformLocation(pr,'uM');
   return true;
  }
+ function boot(){
  if(!build())return;
  hero.addEventListener('pointermove',function(e){var r=hero.getBoundingClientRect();mt=[(e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)]});
  hero.addEventListener('pointerleave',function(){mt=[0,0]});
@@ -1962,7 +1967,7 @@ void main(){
  }
  function loop(now){
   if(document.hidden||!visible||!cv.offsetWidth){running=false;last=0;return}
-  adapt(now);draw(now);requestAnimationFrame(loop);
+  adapt(now);if(now-drawn>=32){drawn=now;draw(now)}requestAnimationFrame(loop);
  }
  function start(){if(running)return;if(still){draw(performance.now());return}running=true;requestAnimationFrame(loop)}
  window.__oceanStart=start;
@@ -1975,6 +1980,9 @@ void main(){
  cv.addEventListener('webglcontextrestored',function(){if(build())start()});
  start();
  setInterval(function(){if(clock())start()},60000);
+  }
+  function later(){window.requestIdleCallback?requestIdleCallback(boot,{timeout:2000}):setTimeout(boot,300)}
+  if(document.readyState==='complete')later();else addEventListener('load',later);
 }
 
 /* announcement bar: the text is written by admins and saved in supabase (site_settings) */
@@ -2053,10 +2061,8 @@ $('#adminbox').addEventListener('click',async function(e){
 
 initOcean();
 (async function(){
- await refreshUser();
- await loadStore();
+ await Promise.all([refreshUser(),loadStore(),loadBest()]);
  PRODUCTS=PRODUCTS.filter(function(p){return p.type!=='bikini'});
- await loadBest();
  renderAll();drawCart();updateAuthUI();route();
 })();
 })();
