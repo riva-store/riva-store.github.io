@@ -379,6 +379,8 @@ html[dir=rtl] #acct{max-width:130px}
 @media(max-width:800px){#page-checkout .cogrid{display:flex;flex-direction:column;align-items:stretch;gap:14px}
 .costog{display:flex;justify-content:space-between;width:100%;padding:14px 16px;margin-bottom:14px;background:var(--card);border:2px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;cursor:pointer}
 #cosum{display:none;order:-1;position:static}#cosum.open{display:block}}
+.perks{list-style:none;padding:14px 16px;margin:14px 0;background:var(--card);border:2px solid var(--line);border-radius:12px;display:grid;gap:10px}
+.perks li{display:flex;gap:10px;align-items:flex-start;font-size:.95rem;color:var(--ink)}.perks b{flex:none;width:1.5em;text-align:center}
 </style>
 </head>
 <body>
@@ -1242,10 +1244,10 @@ function updateCo(){
  +(co.r==='ship'||(co.p&&co.p.type==='ship')?'':freeBar(sub-dc))
  +rewardBox(sub)
   +'<div class="corow"><span>delivery</span><b>'+(fee===null?'choose your governorate':fee===0?'free':money(fee))+'</b></div>'
- +'<div class="tot" style="margin-top:12px"><span>total</span><span>'+money(sub-dc+(fee||0))+'</span></div>'
+ +(cf&&cf.value?'<div class="tot" style="margin-top:12px"><span>total</span><span>'+money(sub-dc+(fee||0))+'</span></div>':'')
  ;
  s.innerHTML=h;
- var t=money(sub-dc+(fee||0));$('#cotot').textContent=t;$('#cotot2').textContent=t;
+ var picked=cf&&cf.value,t=picked?money(sub-dc+(fee||0)):'';$('.coline').style.display=picked?'':'none';$('#cotot').textContent=t;$('#cotot2').textContent=t;
 }
 $('#cobox').addEventListener('click',function(e){var t=e.target.closest('.costog');if(t)t.setAttribute('aria-expanded',$('#cosum').classList.toggle('open'))});
 $('#cobox').addEventListener('click',function(e){
@@ -1695,6 +1697,7 @@ function drawPdp(p){
  +'<p class="lbl">size</p><div class="szs" id="psz">'+p.sizes.map(function(z){return '<button class="sz" aria-pressed="'+(z===ps.size)+'">'+z+'</button>'}).join('')+'</div>'
  +'<div class="qrow"><button data-q="-1" aria-label="Less">&minus;</button><b id="pq">1</b><button data-q="1" aria-label="More">+</button></div>'
  +'<button class="btn" id="padd">add to bag</button>'
+ +'<ul class="perks"><li><b aria-hidden="true">🚚</b><span>delivery: Cairo &amp; Giza 2–3, Delta &amp; Canal 3–5, other areas 4–6 business days, after 1–2 days processing</span></li><li><b aria-hidden="true">↩</b><span>14 days from delivery to return or exchange unworn items</span></li><li><b aria-hidden="true">🎁</b><span>free delivery on orders of EGP 2,000 or more</span></li></ul>'
  +'<ul class="details">'+inf[1].map(function(d){return '<li>'+d+'</li>'}).join('')+'</ul></div></div>'
  +'<h2 class="section-title" style="margin-top:70px">you may also like</h2><div class="cards">'+more+'</div></div>';
  $('#pdp').onclick=function(e){
@@ -2229,6 +2232,7 @@ Object.assign(D,{"scoop back one piece": "مايوه قطعة واحدة بظه�
 window.__D=D;
 D['privacy policy']='سياسة الخصوصية';D['i agree to my data being used as described in the']='أوافق على استخدام بياناتي كما هو موضح في';D['by sending this, you agree to our']='بإرسال الرسالة فإنك توافق على';D['please accept the privacy policy.']='يرجى الموافقة على سياسة الخصوصية.';
 D['contact']='بيانات التواصل';D['delivery']=D['delivery']||'التوصيل';D['payment']='الدفع';D['order summary ▾']='ملخص الطلب ▾';
+D['delivery: cairo & giza 2–3, delta & canal 3–5, other areas 4–6 business days, after 1–2 days processing']='التوصيل: القاهرة والجيزة 2–3، الدلتا والقناة 3–5، باقي المناطق 4–6 أيام عمل، بعد 1–2 يوم للتجهيز';D['14 days from delivery to return or exchange unworn items']='14 يوم من الاستلام للاسترجاع أو الاستبدال للقطع غير المستعملة';D['free delivery on orders of egp 2,000 or more']='توصيل مجاني للطلبات من 2,000 ج.م أو أكثر';
 var ar=false;try{ar=localStorage.getItem('lang')==='ar'}catch(e){}
 function on(){return ar&&location.hash.indexOf('#admin')!==0}
 function word(t){
