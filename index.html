@@ -368,6 +368,17 @@ html[dir=rtl] footer .logo{text-align:right}
 html[dir=rtl] #acct{max-width:130px}
 .pv-ar,html.ar .pv-en{display:none}html.ar .pv-ar{display:block}
 .card a.thumb{display:grid}.it a.mini{display:grid}
+.costog{display:none}
+#coform h2:not(:first-child){margin-top:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.coline{display:flex;justify-content:space-between;font-size:1.15rem}
+#cosum .corow{align-items:center;gap:12px}
+.copic{position:relative;width:56px;height:56px;flex:none;border-radius:8px;display:grid;place-items:center}
+.copic img,.copic svg{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.copic i{position:absolute;top:-7px;inset-inline-end:-7px;background:var(--ink);color:var(--bg);border-radius:20px;min-width:20px;font:700 .72rem/20px var(--sans);text-align:center}
+@media(max-width:800px){#page-checkout .cogrid{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+.costog{display:flex;justify-content:space-between;width:100%;padding:14px 16px;margin-bottom:14px;background:var(--card);border:2px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;cursor:pointer}
+#cosum{display:none;order:-1;position:static}#cosum.open{display:block}}
 </style>
 </head>
 <body>
@@ -1170,15 +1181,18 @@ function renderCheckout(){
  var b=$('#cobox');coDone=false;co={p:null,t:'',m:'',r:'',bal:null};setTimeout(loadBal,0);
  if(!cart.length){b.innerHTML='<p class="eyebrow">checkout</p><h1 class="ptitle">your bag is empty</h1><p class="psub">add something salty first.</p><div class="cta" style="justify-content:flex-start"><a class="btn" href="#women">shop women</a><a class="btn ghost" href="#men">shop men</a></div>';return}
  var u=me()||{name:'',email:''};
- b.innerHTML='<p class="eyebrow">checkout</p><h1 class="ptitle">almost there</h1><div class="cogrid"><form class="cform" id="coform"><h2>delivery details</h2>'
- +'<label>full name<input name="name" required autocomplete="name" value="'+esc(u.name)+'"></label>'
+ b.innerHTML='<p class="eyebrow">checkout</p><h1 class="ptitle">almost there</h1><button type="button" class="costog" aria-expanded="false" aria-controls="cosum"><span>order summary ▾</span><b id="cotot"></b></button><div class="cogrid"><form class="cform" id="coform"><h2>contact</h2>'
  +'<label>email<input name="email" type="email" required autocomplete="email" value="'+esc(u.email)+'"></label>'
  +'<label>phone<input name="phone" type="tel" required autocomplete="tel" maxlength="20" pattern="\\+?(?:[ \\-]*[0-9]){10,15}[ \\-]*" title="enter your phone number, for example 01012345678"></label>'
- +'<label>address<input name="address" required autocomplete="street-address"></label>'
- +'<label>building<input name="building" required maxlength="40"></label><label>floor (optional)<input name="floor" maxlength="10"></label><label>apartment (optional)<input name="apartment" maxlength="10"></label>'
+ +'<h2>delivery</h2>'
  +'<label>governorate<select name="city" required><option value="">choose your governorate</option>'+ZONES.map(function(z){return '<optgroup label="'+z[0]+' - EGP '+z[1]+' delivery">'+z[2].map(function(c){return '<option>'+c+'</option>'}).join('')+'</optgroup>'}).join('')+'</select></label>'
- +'<fieldset class="pay"><legend>payment method</legend><label><input type="radio" name="payment" value="cash" checked> cash on delivery</label>'
- +'<label'+(PAYMOB_LINK?'':' class="off"')+'><input type="radio" name="payment" value="visa"'+(PAYMOB_LINK?'':' disabled')+'> visa / card'+(PAYMOB_LINK?'':' (coming soon)')+'</label></fieldset></form>'
+ +'<label>full name<input name="name" required autocomplete="name" value="'+esc(u.name)+'"></label>'
+ +'<label>address<input name="address" required autocomplete="street-address"></label>'
+ +'<label>building<input name="building" required maxlength="40"></label><div class="two"><label>floor (optional)<input name="floor" maxlength="10"></label><label>apartment (optional)<input name="apartment" maxlength="10"></label></div>'
+ +'<fieldset class="pay"><legend>payment</legend><label><input type="radio" name="payment" value="cash" checked> cash on delivery</label>'
+ +'<label'+(PAYMOB_LINK?'':' class="off"')+'><input type="radio" name="payment" value="visa"'+(PAYMOB_LINK?'':' disabled')+'> visa / card'+(PAYMOB_LINK?'':' (coming soon)')+'</label></fieldset>'
+ +'<label style="display:flex;gap:10px;align-items:flex-start;margin:6px 0 10px;font-size:.88rem;cursor:pointer;text-transform:none;letter-spacing:0;color:var(--ink)"><input type="checkbox" id="agree" form="coform" required style="width:20px;height:20px;flex:none"><span>I have read and accept the <a href="#shipping" target="_blank" style="text-decoration:underline">shipping policy</a> and the <a href="#returns" target="_blank" style="text-decoration:underline">return &amp; exchange policy</a>. <span>I agree to my data being used as described in the</span> <a href="#privacy" target="_blank" style="text-decoration:underline">privacy policy</a>.</span></label>'
+ +'<p class="coline"><span>total</span><b id="cotot2"></b></p><button class="btn" form="coform" type="submit" style="width:100%;cursor:pointer">place order</button></form>'
  +'<div class="cosum" id="cosum"></div></div>';
  updateCo();fillPhone();
 }
@@ -1220,7 +1234,7 @@ function updateCo(){
  var s=$('#cosum');if(!cart.length){if(s)renderCheckout();return}if(!s)return;
  var cf=document.querySelector('#coform [name=city]'),sub=cartSub(),dc=discOf(sub),fee=sub-dc>=FREE_MIN||co.r==='ship'||(co.p&&co.p.type==='ship')?0:shipFee(cf?cf.value:'');
  var h='<h2 style="font-family:var(--serif);font-weight:400;font-size:1.5rem;margin-bottom:10px">your order</h2>';
- cart.forEach(function(i){var p=PRODUCTS.filter(function(x){return x.id===i.id})[0];h+='<div class="corow"><span>'+i.qty+' x '+esc(p.name)+' <small style="color:var(--muted)">('+esc(i.color)+', '+esc(i.size)+')</small></span><b>'+(onSale(p)?'<s class="was">'+money(p.price*i.qty)+'</s>':'')+money(priceOf(p)*i.qty)+'</b></div>'});
+ cart.forEach(function(i){var p=PRODUCTS.filter(function(x){return x.id===i.id})[0];h+='<div class="corow"><span class="copic" style="background:'+p.bg+'">'+pic(p,Math.max(0,p.colors.map(function(c){return c[0]}).indexOf(i.color)))+'<i>'+i.qty+'</i></span><span style="flex:1">'+esc(p.name)+' <small style="color:var(--muted)">('+esc(i.color)+', '+esc(i.size)+')</small></span><b>'+(onSale(p)?'<s class="was">'+money(p.price*i.qty)+'</s>':'')+money(priceOf(p)*i.qty)+'</b></div>'});
  h+=''
  +'<div class="corow"><span>subtotal</span><b>'+money(sub)+'</b></div>'
  +'<div class="promo" style="margin-top:12px"><input id="pcode" placeholder="promo code" autocomplete="off" value="'+esc(co.t)+'"><button class="btn ghost" type="button" data-a="papply" style="padding:9px 16px;cursor:pointer">apply</button></div><div class="pmsg">'+esc(co.m)+'</div>'
@@ -1229,10 +1243,11 @@ function updateCo(){
  +rewardBox(sub)
   +'<div class="corow"><span>delivery</span><b>'+(fee===null?'choose your governorate':fee===0?'free':money(fee))+'</b></div>'
  +'<div class="tot" style="margin-top:12px"><span>total</span><span>'+money(sub-dc+(fee||0))+'</span></div>'
- +'<label style="display:flex;gap:10px;align-items:flex-start;margin:6px 0 10px;font-size:.88rem;cursor:pointer"><input type="checkbox" id="agree" form="coform" required'+(co.a?' checked':'')+' style="width:20px;height:20px;flex:none"><span>I have read and accept the <a href="#shipping" target="_blank" style="text-decoration:underline">shipping policy</a> and the <a href="#returns" target="_blank" style="text-decoration:underline">return &amp; exchange policy</a>. <span>I agree to my data being used as described in the</span> <a href="#privacy" target="_blank" style="text-decoration:underline">privacy policy</a>.</span></label>'
- +'<button class="btn" form="coform" type="submit" style="width:100%;margin-top:6px;cursor:pointer">place order</button><p style="color:var(--muted);font-size:.8rem;margin-top:10px">free delivery from EGP 2,000.</p>';
+ ;
  s.innerHTML=h;
+ var t=money(sub-dc+(fee||0));$('#cotot').textContent=t;$('#cotot2').textContent=t;
 }
+$('#cobox').addEventListener('click',function(e){var t=e.target.closest('.costog');if(t)t.setAttribute('aria-expanded',$('#cosum').classList.toggle('open'))});
 $('#cobox').addEventListener('click',function(e){
  var a=e.target.closest('[data-auth]');if(a)openAuth(a.dataset.auth);
  if(e.target.closest('[data-a="papply"]'))applyPromo();
@@ -2213,6 +2228,7 @@ D['i have read and accept the']='قرأت وأوافق على';D['and the']='و'
 Object.assign(D,{"scoop back one piece": "مايوه قطعة واحدة بظهر مكشوف", "wrap one piece": "مايوه قطعة واحدة بتصميم ملفوف", "men's swim trunks": "شورت سباحة رجالي", "men's board shorts": "شورت بحر رجالي طويل", "a classic one piece with a low scoop back and supportive straps. easy to wear from the beach to dinner.": "مايوه كلاسيكي قطعة واحدة بظهر مكشوف وحمالات داعمة. يناسبك من الشاطئ حتى العشاء.", "a wrap-style one piece that ties at the waist for a shape you can adjust. elegant, comfortable and secure.": "مايوه قطعة واحدة بتصميم ملفوف يُربط عند الخصر لتضبطي المقاس كما تحبين. أنيق ومريح وثابت.", "our everyday swim trunks with a comfortable elastic waist and drawstring. lightweight and built for the beach.": "شورت السباحة اليومي بوسط مطاطي مريح ورباط. خفيف ومناسب للشاطئ.", "relaxed board shorts with a secure waist and a longer length, made for surf days and long afternoons.": "شورت بحر واسع بوسط ثابت وطول أكبر، لأيام ركوب الأمواج والأوقات الطويلة على البحر.", "scoop back, adjustable straps": "ظهر مكشوف وحمالات قابلة للتعديل", "medium bust support": "دعم متوسط للصدر", "four-way stretch fabric": "قماش مطاط في كل الاتجاهات", "fully lined": "مبطن بالكامل", "adjustable wrap tie": "رباط قابل للتعديل", "flattering v neckline": "فتحة رقبة على شكل V", "upf 50 sun protection": "حماية من الشمس UPF 50", "quick-dry fabric": "قماش سريع الجفاف", "mid-thigh length": "الطول حتى منتصف الفخذ", "elastic waist with drawstring": "وسط مطاطي برباط", "mesh lining, side pockets": "بطانة شبكية وجيوب جانبية", "knee-length fit": "الطول حتى الركبة", "velcro fly with drawstring": "إغلاق فيلكرو مع رباط", "back pocket": "جيب خلفي", "fast-drying, stretch fabric": "قماش مطاط سريع الجفاف", "color:": "اللون:", "you may also like": "قد يعجبك أيضاً", "lagoon": "فيروزي", "sand": "رملي", "deep sea": "أزرق غامق", "navy": "كحلي", "sea shell": "وردي صدفي", "sage": "أخضر مريمي", "coral": "مرجاني", "cream": "كريمي", "white": "أبيض", "black": "أسود", "red": "أحمر", "green": "أخضر", "blue": "أزرق", "pink": "وردي"});
 window.__D=D;
 D['privacy policy']='سياسة الخصوصية';D['i agree to my data being used as described in the']='أوافق على استخدام بياناتي كما هو موضح في';D['by sending this, you agree to our']='بإرسال الرسالة فإنك توافق على';D['please accept the privacy policy.']='يرجى الموافقة على سياسة الخصوصية.';
+D['contact']='بيانات التواصل';D['delivery']=D['delivery']||'التوصيل';D['payment']='الدفع';D['order summary ▾']='ملخص الطلب ▾';
 var ar=false;try{ar=localStorage.getItem('lang')==='ar'}catch(e){}
 function on(){return ar&&location.hash.indexOf('#admin')!==0}
 function word(t){
