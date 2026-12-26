@@ -1192,7 +1192,7 @@ function renderCheckout(){
  +'<label>address<input name="address" required autocomplete="street-address" maxlength="150"></label>'
  +'<label>building<input name="building" required maxlength="40"></label><div class="two"><label>floor<input name="floor" required maxlength="10"></label><label>apartment number (optional)<input name="apartment" maxlength="10"></label></div>'
  +'<fieldset class="pay"><legend>payment</legend><label><input type="radio" name="payment" value="cash" checked> cash on delivery</label>'
- +'<label'+(PAYMOB_LINK?'':' class="off"')+'><input type="radio" name="payment" value="visa"'+(PAYMOB_LINK?'':' disabled')+'> visa / card'+(PAYMOB_LINK?'':' (coming soon)')+'</label></fieldset>'
+ +'<label'+(PAYMOB_LINK?'':' class="off"')+'><input type="radio" name="payment" value="visa"'+(PAYMOB_LINK?'':' disabled')+'> visa / card'+(PAYMOB_LINK?'':' (coming soon)')+' <b class="cardoff">5% off</b></label></fieldset>'
  +'<label style="display:flex;gap:10px;align-items:flex-start;margin:6px 0 10px;font-size:.88rem;cursor:pointer;text-transform:none;letter-spacing:0;color:var(--ink)"><input type="checkbox" id="agree" form="coform" required style="width:20px;height:20px;flex:none"><span>I have read and accept the <a href="#shipping" target="_blank" style="text-decoration:underline">shipping policy</a> and the <a href="#returns" target="_blank" style="text-decoration:underline">return &amp; exchange policy</a>. <span>I agree to my data being used as described in the</span> <a href="#privacy" target="_blank" style="text-decoration:underline">privacy policy</a>.</span></label>'
  +'<p class="coline"><span>total</span><b id="cotot2"></b></p><button class="btn" form="coform" type="submit" style="width:100%;cursor:pointer">place order</button></form>'
  +'<div class="cosum" id="cosum"></div></div>';
@@ -1235,26 +1235,28 @@ function updateCo(){
  if(coDone)return;
  var s=$('#cosum');if(!cart.length){if(s)renderCheckout();return}if(!s)return;
  var cf=document.querySelector('#coform [name=city]'),sub=cartSub(),dc=discOf(sub),fee=sub-dc>=FREE_MIN||co.r==='ship'||(co.p&&co.p.type==='ship')?0:shipFee(cf?cf.value:'');
+ var cv=document.querySelector('#coform [name=payment][value=visa]'),cd=PAYMOB_LINK&&cv&&cv.checked?Math.round((sub-dc)*0.05):0; /* 5% off card payments */
  var h='<h2 style="font-family:var(--serif);font-weight:400;font-size:1.5rem;margin-bottom:10px">your order</h2>';
  cart.forEach(function(i){var p=PRODUCTS.filter(function(x){return x.id===i.id})[0];h+='<div class="corow"><span class="copic" style="background:'+p.bg+'">'+pic(p,Math.max(0,p.colors.map(function(c){return c[0]}).indexOf(i.color)))+'<i>'+i.qty+'</i></span><span style="flex:1">'+esc(p.name)+' <small style="color:var(--muted)">('+esc(i.color)+', '+esc(i.size)+')</small></span><b>'+(onSale(p)?'<s class="was">'+money(p.price*i.qty)+'</s>':'')+money(priceOf(p)*i.qty)+'</b></div>'});
  h+=''
  +'<div class="corow"><span>subtotal</span><b>'+money(sub)+'</b></div>'
  +'<div class="promo" style="margin-top:12px"><input id="pcode" placeholder="promo code" autocomplete="off" value="'+esc(co.t)+'"><button class="btn ghost" type="button" data-a="papply" style="padding:9px 16px;cursor:pointer">apply</button></div><div class="pmsg">'+esc(co.m)+'</div>'
  +(dc?'<div class="corow" style="color:var(--accent)"><span>discount ('+esc(co.r?'points':co.p.code)+')</span><b>-'+money(dc)+'</b></div>':'')
+ +(cd?'<div class="corow" style="color:var(--accent)"><span>card discount 5%</span><b>-'+money(cd)+'</b></div>':'')
  +(co.r==='ship'||(co.p&&co.p.type==='ship')?'':freeBar(sub-dc))
  +rewardBox(sub)
   +'<div class="corow"><span>delivery</span><b>'+(fee===null?'choose your governorate':fee===0?'free':money(fee))+'</b></div>'
- +(cf&&cf.value?'<div class="tot" style="margin-top:12px"><span>total</span><span>'+money(sub-dc+(fee||0))+'</span></div>':'')
+ +(cf&&cf.value?'<div class="tot" style="margin-top:12px"><span>total</span><span>'+money(sub-dc-cd+(fee||0))+'</span></div>':'')
  ;
  s.innerHTML=h;
- var picked=cf&&cf.value,t=picked?money(sub-dc+(fee||0)):'';$('.coline').style.display=picked?'':'none';$('#cotot').textContent=t;$('#cotot2').textContent=t;
+ var picked=cf&&cf.value,t=picked?money(sub-dc-cd+(fee||0)):'';$('.coline').style.display=picked?'':'none';$('#cotot').textContent=t;$('#cotot2').textContent=t;
 }
 $('#cobox').addEventListener('click',function(e){var t=e.target.closest('.costog');if(t)t.setAttribute('aria-expanded',$('#cosum').classList.toggle('open'))});
 $('#cobox').addEventListener('click',function(e){
  var a=e.target.closest('[data-auth]');if(a)openAuth(a.dataset.auth);
  if(e.target.closest('[data-a="papply"]'))applyPromo();
 });
-$('#cobox').addEventListener('change',function(e){if(e.target.id==='agree')co.a=e.target.checked;if(e.target.name==='city')updateCo()});
+$('#cobox').addEventListener('change',function(e){if(e.target.id==='agree')co.a=e.target.checked;if(e.target.name==='city'||e.target.name==='payment')updateCo()});
 $('#cobox').addEventListener('keydown',function(e){if(e.target.id==='pcode'&&e.key==='Enter'){e.preventDefault();applyPromo()}});
 $('#cobox').addEventListener('click',function(e){var u=e.target.closest('[data-use]');if(u){$('#pcode').value=u.dataset.use;applyPromo()}});
 $('#cobox').addEventListener('input',function(e){
@@ -2236,6 +2238,7 @@ D['delivery: cairo & giza 2–3, delta & canal 3–5, other areas 4–6 business
 D['related items']='منتجات مشابهة';
 D['floor']='الدور';D['apartment number']='رقم الشقة';
 D['apartment number (optional)']='رقم الشقة (اختياري)';
+D['5% off']='خصم 5%';D['card discount 5%']='خصم الدفع بالبطاقة 5%';
 var ar=false;try{ar=localStorage.getItem('lang')==='ar'}catch(e){}
 function on(){return ar&&location.hash.indexOf('#admin')!==0}
 function word(t){
