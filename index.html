@@ -1145,7 +1145,7 @@ var ZONES=[
  ['Upper Egypt & far regions',109,['Fayoum','Beni Suef','Minya','Assiut','Sohag','Qena','Luxor','Aswan','New Valley','Red Sea','Matrouh','North Sinai','South Sinai']]
 ];
 function shipFee(c){for(var i=0;i<ZONES.length;i++)if(ZONES[i][2].indexOf(c)>-1)return ZONES[i][1];return null}
-var REWARDS=[['p10',1000,'10% off'],['p20',2000,'20% off'],['p30',3000,'30% off'],['p40',4000,'40% off'],['ship',500,'free delivery']];
+var REWARDS=[['p10',1500,'10% off'],['p20',2500,'20% off'],['p30',3500,'30% off'],['ship',750,'free delivery']];
 async function loadBal(){
  var b=null;co.codes=[];
  if(sb&&me()){try{var r=await sb.rpc('my_points');if(!r.error&&r.data){b=r.data.balance;co.codes=r.data.codes||[]}}catch(e){}}
@@ -1189,8 +1189,8 @@ function renderCheckout(){
  +'<h2>delivery</h2>'
  +'<label>governorate<select name="city" required><option value="">choose your governorate</option>'+ZONES.map(function(z){return '<optgroup label="'+z[0]+' - EGP '+z[1]+' delivery">'+z[2].map(function(c){return '<option>'+c+'</option>'}).join('')+'</optgroup>'}).join('')+'</select></label>'
  +'<label>full name<input name="name" required autocomplete="name" value="'+esc(u.name)+'"></label>'
- +'<label>address<input name="address" required autocomplete="street-address"></label>'
- +'<label>building<input name="building" required maxlength="40"></label><div class="two"><label>floor (optional)<input name="floor" maxlength="10"></label><label>apartment (optional)<input name="apartment" maxlength="10"></label></div>'
+ +'<label>address<input name="address" required autocomplete="street-address" maxlength="150"></label>'
+ +'<label>building<input name="building" required maxlength="40"></label><div class="two"><label>floor<input name="floor" required maxlength="10"></label><label>apartment number (optional)<input name="apartment" maxlength="10"></label></div>'
  +'<fieldset class="pay"><legend>payment</legend><label><input type="radio" name="payment" value="cash" checked> cash on delivery</label>'
  +'<label'+(PAYMOB_LINK?'':' class="off"')+'><input type="radio" name="payment" value="visa"'+(PAYMOB_LINK?'':' disabled')+'> visa / card'+(PAYMOB_LINK?'':' (coming soon)')+'</label></fieldset>'
  +'<label style="display:flex;gap:10px;align-items:flex-start;margin:6px 0 10px;font-size:.88rem;cursor:pointer;text-transform:none;letter-spacing:0;color:var(--ink)"><input type="checkbox" id="agree" form="coform" required style="width:20px;height:20px;flex:none"><span>I have read and accept the <a href="#shipping" target="_blank" style="text-decoration:underline">shipping policy</a> and the <a href="#returns" target="_blank" style="text-decoration:underline">return &amp; exchange policy</a>. <span>I agree to my data being used as described in the</span> <a href="#privacy" target="_blank" style="text-decoration:underline">privacy policy</a>.</span></label>'
@@ -2234,6 +2234,8 @@ D['privacy policy']='سياسة الخصوصية';D['i agree to my data being us
 D['contact']='بيانات التواصل';D['delivery']=D['delivery']||'التوصيل';D['payment']='الدفع';D['order summary ▾']='ملخص الطلب ▾';
 D['delivery: cairo & giza 2–3, delta & canal 3–5, other areas 4–6 business days, after 1–2 days processing']='التوصيل: القاهرة والجيزة 2–3، الدلتا والقناة 3–5، باقي المناطق 4–6 أيام عمل، بعد 1–2 يوم للتجهيز';D['14 days from delivery to return or exchange unworn items']='14 يوم من الاستلام للاسترجاع أو الاستبدال للقطع غير المستعملة';D['free delivery on orders of egp 2,000 or more']='توصيل مجاني للطلبات من 2,000 ج.م أو أكثر';
 D['related items']='منتجات مشابهة';
+D['floor']='الدور';D['apartment number']='رقم الشقة';
+D['apartment number (optional)']='رقم الشقة (اختياري)';
 var ar=false;try{ar=localStorage.getItem('lang')==='ar'}catch(e){}
 function on(){return ar&&location.hash.indexOf('#admin')!==0}
 function word(t){
