@@ -1656,7 +1656,7 @@ function drawPdp(p){
  +'<p class="lbl">size</p><div class="szs" id="psz">'+p.sizes.map(function(z){return '<button class="sz" aria-pressed="'+(z===ps.size)+'">'+z+'</button>'}).join('')+'</div>'
  +'<div class="qrow"><button data-q="-1" aria-label="Less">&minus;</button><b id="pq">1</b><button data-q="1" aria-label="More">+</button></div>'
  +'<button class="btn" id="padd">add to bag</button>'
- +'<ul class="perks"><li><b aria-hidden="true">🚚</b><span>delivery: Cairo &amp; Giza 2–3 business days, after 1–2 days processing</span></li><li><b aria-hidden="true">↩</b><span>14 days to return or exchange unworn items</span></li><li><b aria-hidden="true">🎁</b><span>free delivery on orders of EGP 2,000 or more</span></li><li><b aria-hidden="true">💳</b><span>All refunds are sent to your bank account or mobile wallet. No refunds are given in cash.</span></li></ul>'
+ +'<ul class="perks"><li><b aria-hidden="true">🚚</b><span>delivery: Cairo &amp; Giza 2–3 business days, after 1–2 days processing</span></li><li><b aria-hidden="true">↩</b><span>14 days to return or exchange unworn items</span></li><li><b aria-hidden="true">🎁</b><span>free delivery on orders of EGP 2,000 or more</span></li></ul>'
  +'<ul class="details">'+inf[1].map(function(d){return '<li>'+d+'</li>'}).join('')+'</ul></div></div>'
  +(more?'<h2 class="section-title" style="margin-top:70px">related items</h2><div class="cards">'+more+'</div>':'')+'</div>';
  $('#pdp').onclick=function(e){
