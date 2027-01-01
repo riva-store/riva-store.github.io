@@ -2220,64 +2220,155 @@ document.addEventListener("DOMContentLoaded",function(){
 </script>
 <script>
 document.addEventListener("DOMContentLoaded",function(){
-/* customization designer (admin preview). the picture stays in this browser only */
+/* customization designer (admin preview). pictures stay in this browser only */
 (function(){
 var box=document.querySelector('#page-customize .wrap');if(!box)return;
 var G={
- one:{d:'M96 34 Q101 30 108 34 Q112 92 150 108 Q188 92 192 34 Q199 30 204 34 Q206 100 224 122 Q212 160 206 192 Q204 222 222 252 Q232 270 233 280 Q192 298 170 368 Q150 376 130 368 Q108 298 67 280 Q68 270 78 252 Q96 222 94 192 Q88 160 76 122 Q94 100 96 34 Z',
-  trim:'M108 34 Q112 92 150 108 Q188 92 192 34 M76 122 Q94 100 96 34 M204 34 Q206 100 224 122 M67 280 Q108 298 130 368 M233 280 Q192 298 170 368',
-  seam:'M112 118 Q104 190 118 250 Q132 310 138 362 M188 118 Q196 190 182 250 Q168 310 162 362 M96 196 Q150 210 204 196',y:185},
- trunks:{d:'M80 106 Q150 94 220 98 L225 134 Q244 205 252 306 Q212 326 164 318 Q157 272 150 238 Q142 272 134 320 Q90 332 47 312 Q55 210 75 140 Z',
-  trim:'M76 134 Q150 124 224 130 M50 304 Q90 322 133 312 M165 311 Q212 318 250 298',
-  seam:'M150 138 L150 238 M82 146 Q92 190 62 232 M217 142 Q210 188 240 228',y:225,
-  gather:'M88 108 l1 24 M99 106 l-1 25 M110 104 l2 24 M122 103 l-1 24 M134 102 l1 23 M166 101 l-1 23 M178 100 l1 24 M190 100 l-1 23 M202 99 l1 24 M212 99 l-1 24 M112 150 Q128 200 104 260 M186 146 Q176 205 206 270 M140 170 Q132 215 142 232',
-  cord:'M148 120 C128 102 112 122 130 128 Q142 130 149 121 C168 102 188 120 170 129 Q158 131 149 121 M147 123 Q136 148 140 182 M152 123 Q165 145 158 190 M140 182 l0 9 M158 190 l-1 9'}
+ one:{name:'one piece',sizes:['XS','S','M','L'],
+  front:{d:'M96 34 Q101 30 108 34 Q112 92 150 108 Q188 92 192 34 Q199 30 204 34 Q206 100 224 122 Q212 160 206 192 Q204 222 222 252 Q232 270 233 280 Q192 298 170 368 Q150 376 130 368 Q108 298 67 280 Q68 270 78 252 Q96 222 94 192 Q88 160 76 122 Q94 100 96 34 Z',
+   line:'M108 34 Q112 92 150 108 Q188 92 192 34 M67 280 Q108 298 130 368 M233 280 Q192 298 170 368 M112 118 Q104 190 118 250 Q132 310 138 362 M188 118 Q196 190 182 250 Q168 310 162 362',y:190},
+  back:{d:'M96 34 Q101 30 108 34 Q106 150 150 178 Q194 150 192 34 Q199 30 204 34 Q206 100 224 122 Q212 160 206 192 Q204 222 222 252 Q232 270 233 280 Q196 310 170 368 Q150 376 130 368 Q104 310 67 280 Q68 270 78 252 Q96 222 94 192 Q88 160 76 122 Q94 100 96 34 Z',
+   line:'M108 34 Q106 150 150 178 Q194 150 192 34 M67 280 Q104 310 130 368 M233 280 Q196 310 170 368 M150 250 Q146 310 150 372',y:225}},
+ trunks:{name:"men's swimwear",sizes:['S','M','L','XL'],
+  front:{d:'M80 106 Q150 94 220 98 L225 134 Q244 205 252 306 Q212 326 164 318 Q157 272 150 238 Q142 272 134 320 Q90 332 47 312 Q55 210 75 140 Z',
+   line:'M76 134 Q150 124 224 130 M150 132 L150 238 M82 146 Q92 190 62 232 M217 142 Q210 188 240 228 M148 120 Q120 108 130 128 L149 121 Q180 108 170 129 Z M147 123 L140 182 M152 123 L158 190',y:215},
+  back:{d:'M80 106 Q150 94 220 98 L225 134 Q244 205 252 306 Q212 326 164 318 Q157 272 150 238 Q142 272 134 320 Q90 332 47 312 Q55 210 75 140 Z',
+   line:'M76 134 Q150 124 224 130 M150 132 L150 238 M166 155 L210 152 L212 188 Q190 198 168 190 Z',y:215}}
 };
-var type='one',color='#25506e',tcol='#ffffff',target='item',img='',size=80,tsize=26,pos={img:[150,185],txt:[150,240]};
-var cols=['#ffffff','#e6e6e6','#bdbdbd','#8f8f8f','#616161','#333333','#000000','#f3e5d0','#d9c2a0','#a67c52','#6b4a2f','#0b2a3d'];
-[88,76,64,52,42,32,22].forEach(function(l){for(var h=0;h<360;h+=30){var a=.8*Math.min(l,100-l)/100;cols.push('#'+[0,8,4].map(function(n){var k=(n+h/30)%12;return ('0'+Math.round(255*(l/100-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16)).slice(-2)}).join(''))}});
+var type='one',side='front',color='#25506e',size='',tab='item',sel=null,uploads=[],skin='#c68e6a',msg='';
+var D={one:{front:[],back:[]},trunks:{front:[],back:[]}};
+var cols=['#ffffff','#bdbdbd','#616161','#000000','#0b2a3d','#25506e','#2fa4bf','#8aa38b','#e8c872','#f3e5d0','#f1b5c2','#d9534f','#f28c38','#7b5ea7','#2e7d4f','#6b4a2f'];
+var skins=['#f1c9a5','#dca67c','#c68e6a','#9a6443','#5f3d2b'];
+var VB='20 10 260 390';
+function list(){return D[type][side]}
+function q(s){return box.querySelector(s)}
+function tf(e){return 'translate('+e.x+' '+e.y+') rotate('+e.r+') scale('+e.s+')'}
+function clean(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function garment(sd,id){
+ var g=G[type][sd];
+ return '<defs><clipPath id="'+id+'c"><path d="'+g.d+'"/></clipPath><linearGradient id="'+id+'s"><stop offset="0" stop-opacity=".4"/><stop offset=".3" stop-opacity="0"/><stop offset=".7" stop-opacity="0"/><stop offset="1" stop-opacity=".4"/></linearGradient></defs>'
+ +'<path class="czout" d="'+g.d+'" fill="'+color+'" stroke="#0006"/><g clip-path="url(#'+id+'c)">'
+ +D[type][sd].map(function(e,i){return '<g data-i="'+i+'" transform="'+tf(e)+'" style="cursor:move">'+(e.src
+   ?'<image href="'+e.src+'" x="'+(-e.w/2)+'" y="'+(-e.h/2)+'" width="'+e.w+'" height="'+e.h+'"/>'
+   :'<text text-anchor="middle" dominant-baseline="middle" font-size="26" font-weight="700" font-family="'+e.font+'" fill="'+e.fill+'">'+clean(e.text)+'</text>')+'</g>'}).join('')
+ +'<path d="'+g.d+'" fill="url(#'+id+'s)" style="pointer-events:none"/></g><path d="'+g.line+'" fill="none" stroke="#0005" stroke-width="1.6" style="pointer-events:none"/>';
+}
+function model(sd){
+ var f=type==='one',b=sd==='back',hy=f?-22:-105;
+ var body=f?'M138 0 L136 24 Q128 34 98 38 Q76 46 74 80 L76 122 Q94 160 94 192 Q90 225 72 258 Q60 290 72 340 Q90 420 104 455 Q100 500 112 570 L130 570 Q134 500 132 458 Q146 400 150 368 Q154 400 168 458 Q166 500 170 570 L188 570 Q200 500 196 455 Q210 420 228 340 Q240 290 228 258 Q210 225 206 192 Q206 160 224 122 L226 80 Q224 46 202 38 Q172 34 164 24 L162 0 Z'
+  :'M132 -80 L130 -56 Q110 -48 78 -40 Q52 -32 58 0 L72 30 Q82 70 82 106 Q66 160 54 300 L66 330 Q80 380 86 410 Q82 450 98 500 L118 500 Q122 440 118 410 Q138 360 150 250 Q162 360 182 410 Q178 450 182 500 L202 500 Q218 450 214 410 Q220 380 234 330 L246 300 Q234 160 218 106 Q218 70 228 30 L242 0 Q248 -32 222 -40 Q190 -48 170 -56 L168 -80 Z';
+ var arms=f?'M86 55 Q62 110 58 180 Q52 240 48 300 M214 55 Q238 110 242 180 Q248 240 252 300':'M66 -18 Q40 50 36 110 Q30 170 30 220 M234 -18 Q260 50 264 110 Q270 170 270 220';
+ var hair='<g fill="#3b2a20">';
+ if(b)hair+='<ellipse cx="150" cy="'+hy+'" rx="29" ry="34"/>'+(f?'<circle cx="150" cy="'+(hy-34)+'" r="15"/>':'');
+ else hair+='<path d="M122 '+hy+' Q120 '+(hy-42)+' 150 '+(hy-40)+' Q180 '+(hy-42)+' 178 '+hy+' Q168 '+(hy-24)+' 150 '+(hy-22)+' Q132 '+(hy-24)+' 122 '+hy+'Z"/>'+(f?'<circle cx="150" cy="'+(hy-40)+'" r="14"/>':'')+'<circle cx="140" cy="'+hy+'" r="2.5"/><circle cx="160" cy="'+hy+'" r="2.5"/><path d="M142 '+(hy+16)+' q8 5 16 0" fill="none" stroke="#3b2a20" stroke-width="2"/>';
+ return '<svg viewBox="'+(f?'0 -80 300 660':'0 -160 300 670')+'" style="width:100%;max-height:62vh"><path d="'+arms+'" fill="none" stroke="'+skin+'" stroke-width="'+(f?19:27)+'" stroke-linecap="round"/><path d="'+body+'" fill="'+skin+'"/><ellipse cx="150" cy="'+hy+'" rx="27" ry="33" fill="'+skin+'"/>'+hair+'</g>'+garment(sd,'czm'+sd)+'</svg>';
+}
+function handles(){
+ var e=list()[sel],o=q('#czsel');if(!o)return;
+ if(!e){o.innerHTML='';return}
+ var w=e.w*e.s/2+4,h=e.h*e.s/2+4;
+ o.setAttribute('transform','translate('+e.x+' '+e.y+') rotate('+e.r+')');
+ o.innerHTML='<rect x="'+-w+'" y="'+-h+'" width="'+2*w+'" height="'+2*h+'" fill="none" stroke="#8b3dff" stroke-width="1.5" style="pointer-events:none"/><path d="M0 '+h+'v16" stroke="#8b3dff"/>'
+ +[[-w,-h],[w,-h],[-w,h],[w,h]].map(function(p){return '<circle data-h="size" cx="'+p[0]+'" cy="'+p[1]+'" r="6" fill="#fff" stroke="#8b3dff" stroke-width="2" style="cursor:nwse-resize"/>'}).join('')
+ +'<circle data-h="rot" cx="0" cy="'+(h+18)+'" r="7" fill="#8b3dff" style="cursor:grab"/>';
+}
+function swatches(k,arr,cur){return '<div class="czsw">'+arr.map(function(c){return '<button type="button" data-'+k+'="'+c+'" aria-label="'+k+' '+c+'" aria-pressed="'+(c===cur)+'" style="background:'+c+'"></button>'}).join('')+'</div>'}
+function panel(){
+ var e=list()[sel],h='';
+ if(tab==='item')h='<div class="czrow">'+Object.keys(G).map(function(k){return '<button type="button" class="btn'+(k===type?'':' ghost')+'" data-type="'+k+'">'+G[k].name+'</button>'}).join('')+'</div>'
+  +'<p class="lbl">size</p><div class="szs">'+G[type].sizes.map(function(z){return '<button type="button" class="sz" data-size="'+z+'" aria-pressed="'+(z===size)+'">'+z+'</button>'}).join('')+'</div><p>'+(size?'your size: <b>'+size+'</b>':'choose your size')+'</p>'
+  +'<p class="lbl">color</p>'+swatches('color',cols,color)+'<label>any color<input type="color" id="czpick" value="'+color+'"></label>';
+ if(tab==='photos')h='<label class="btn" style="text-align:center;cursor:pointer">upload files<input type="file" id="czfile" accept="image/*" multiple hidden></label>'
+  +'<div id="czdrop">'+(uploads.length?'<div class="czgrid">'+uploads.map(function(u,i){return '<button type="button" data-up="'+i+'" aria-label="add photo '+(i+1)+'"><img src="'+u.src+'" alt=""></button>'}).join('')+'</div>':'drop photos here')+'</div><p>tap a photo to add it, or drag it onto the swimwear.</p>'+(msg?'<p role="alert">'+msg+'</p>':'');
+ if(tab==='text')h='<button type="button" class="btn" data-do="text">add a text box</button>'+(e&&!e.src
+  ?'<label>your text<input id="czword" maxlength="24" value="'+clean(e.text)+'"></label><label>font<select id="czfont">'+[['Arial','classic'],['Georgia','elegant'],['Impact','bold'],['cursive','handwritten'],['monospace','typewriter']].map(function(f){return '<option value="'+f[0]+'"'+(e.font===f[0]?' selected':'')+'>'+f[1]+'</option>'}).join('')+'</select></label><p class="lbl">text color</p>'+swatches('tcolor',cols,e.fill)
+  :'<p>add a text box, or tap one on the swimwear to edit it.</p>');
+ q('#czpanel').innerHTML=h;
+}
+function canvas(){
+ var s=q('#czsvg');s.innerHTML=garment(side,'cze')+'<g id="czsel"></g>';
+ var e=list()[sel];
+ if(e&&!e.src){var b=s.querySelector('[data-i="'+sel+'"] text').getBBox();e.w=Math.max(b.width,20);e.h=b.height||30}
+ handles();
+ box.querySelectorAll('[data-side]').forEach(function(n){var k=n.dataset.side;n.className='btn'+(k===side?'':' ghost');n.textContent=k+(D[type][k].length?' ('+D[type][k].length+')':'')});
+ q('#czbar').style.visibility=e?'visible':'hidden';
+}
+function draw(){canvas();panel()}
+function add(o,p){o.x=p?p.x:150;o.y=p?p.y:G[type][side].y;o.r=0;o.s=1;sel=list().push(o)-1;draw()}
+function addPhoto(u,p){var k=80/Math.max(u.w,u.h);add({src:u.src,w:u.w*k,h:u.h*k},p)}
+function upload(files,p){
+ msg='';
+ [].forEach.call(files,function(f){
+  if(!/^image\//.test(f.type)||f.size>1e7){msg='choose pictures under 10 mb.';panel();return}
+  var im=new Image(),src=URL.createObjectURL(f);
+  im.onload=function(){var u={src:src,w:im.width||1,h:im.height||1};uploads.push(u);if(p)addPhoto(u,p);else panel()};
+  im.onerror=function(){msg='that picture could not be opened.';panel()};
+  im.src=src;
+ });
+}
+function preview(){
+ var m=q('#czmodal');
+ m.innerHTML='<div role="dialog" aria-modal="true" aria-label="preview on a model"><div class="czpair"><figure>'+model('front')+'<figcaption>front</figcaption></figure><figure>'+model('back')+'<figcaption>back</figcaption></figure></div><p>'+G[type].name+', '+(size?'size '+size:'no size chosen yet')+'. illustration only, fit may differ.</p>'+swatches('skin',skins,skin)+'<button type="button" class="btn" data-do="close">back to editing</button></div>';
+ m.hidden=false;
+}
 var old=document.getElementById('cz');if(old)old.remove();
 box.style.maxWidth='1000px';
-box.insertAdjacentHTML('beforeend','<style>#cz{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;margin:20px 0;align-items:start}#cz>div{display:grid;gap:14px;min-width:0}@media(max-width:700px){#cz{grid-template-columns:1fr}}#czcol{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}#czcol button{aspect-ratio:1;border:1px solid #0003;border-radius:4px;cursor:pointer;padding:0}</style>'
-+'<div id="cz"><div><svg id="czsvg" viewBox="20 10 260 390" style="width:100%;touch-action:none;background:radial-gradient(circle at 50% 35%,#fff,#dfe9ee);border-radius:16px"><defs><clipPath id="czclip"><path id="czcp"/></clipPath><linearGradient id="czsh"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".22" stop-color="#000" stop-opacity=".08"/><stop offset=".4" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".48"/></linearGradient><linearGradient id="czv" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient><pattern id="czknit" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 0L3 3" stroke="#000" stroke-opacity=".12" stroke-width=".7"/></pattern><filter id="czblur"><feGaussianBlur stdDeviation="5"/></filter></defs>'
-+'<ellipse cx="150" cy="385" rx="90" ry="8" fill="#000" opacity=".15" filter="url(#czblur)"/><path id="czbody"/><g clip-path="url(#czclip)"><image id="czimg" preserveAspectRatio="xMidYMid meet" style="cursor:move"/><text id="cztxt" text-anchor="middle" dominant-baseline="middle" font-weight="700" style="cursor:move;user-select:none"></text><g style="pointer-events:none"><path class="czf" fill="url(#czsh)"/><path class="czf" fill="url(#czv)"/><path class="czf" fill="url(#czknit)"/><g id="czfold" fill="none" stroke-linecap="round" filter="url(#czblur)"><path d="M100 150 Q150 172 200 150" stroke="#000" stroke-opacity=".18" stroke-width="7"/><path d="M110 235 Q135 275 128 320" stroke="#fff" stroke-opacity=".25" stroke-width="9"/><path d="M195 225 Q178 265 185 300" stroke="#000" stroke-opacity=".2" stroke-width="7"/></g></g></g>'
-+'<g fill="none" style="pointer-events:none" stroke-linecap="round"><path id="czedge" stroke="#000" stroke-opacity=".45" stroke-width="1.2"/><path id="cztrim" stroke="#000" stroke-opacity=".3" stroke-width="3.5"/><path id="czseam" stroke="#fff" stroke-opacity=".35" stroke-width=".9" stroke-dasharray="3 2"/><path id="czgather" stroke="#000" stroke-opacity=".35" stroke-width="1.6"/><path id="czcord" stroke="#777" stroke-width="3"/></g></svg></div>'
-+'<div><div style="display:flex;gap:10px"><button type="button" class="btn" data-t="one" style="flex:1">one piece</button><button type="button" class="btn ghost" data-t="trunks" style="flex:1">men\'s swimwear</button></div>'
-+'<div style="display:flex;gap:10px"><button type="button" class="btn" data-g="item" style="flex:1">item color</button><button type="button" class="btn ghost" data-g="text" style="flex:1">text color</button></div>'
-+'<div id="czcol">'+cols.map(function(c){return '<button type="button" data-c="'+c+'" aria-label="'+c+'" style="background:'+c+'"></button>'}).join('')+'</div><label>any color<input type="color" id="czpick" value="#25506e"></label>'
-+'<label>add text<input id="czword" maxlength="24"></label><label>font<select id="czfont"><option value="Arial">classic</option><option value="Georgia">elegant</option><option value="Impact">bold</option><option value="cursive">handwritten</option><option value="monospace">typewriter</option></select></label><label>text size<input type="range" id="cztsize" min="12" max="60" value="26"></label>'
-+'<label>add a picture<input type="file" id="czfile" accept="image/*"></label><label>picture size<input type="range" id="czsize" min="30" max="220" value="80"></label><button type="button" class="btn ghost" id="czdel">remove picture</button><p>drag the text or picture to move it.</p></div></div>');
-var q=function(i){return document.getElementById(i)};
-function set(el,o){for(var k in o)el.setAttribute(k,o[k])}
-function draw(){
- var g=G[type];
- set(q('czbody'),{d:g.d,fill:color});set(q('czcp'),{d:g.d});set(q('czedge'),{d:g.d});set(q('cztrim'),{d:g.trim});set(q('czseam'),{d:g.seam});set(q('czcord'),{d:g.cord||''});set(q('czgather'),{d:g.gather||''});
- box.querySelectorAll('.czf').forEach(function(p){p.setAttribute('d',g.d)});
- var m=q('czimg');m.style.display=img?'':'none';if(img)set(m,{href:img,x:pos.img[0]-size/2,y:pos.img[1]-size/2,width:size,height:size});
- var t=q('cztxt');t.textContent=q('czword').value;set(t,{x:pos.txt[0],y:pos.txt[1],fill:tcol,'font-size':tsize,'font-family':q('czfont').value});
-}
-function pick(c){if(target==='item')color=c;else tcol=c;draw()}
-function mark(a,v){box.querySelectorAll('#cz ['+a+']').forEach(function(b){b.className=b.getAttribute(a)===v?'btn':'btn ghost'})}
-q('cz').addEventListener('click',function(e){
- var t=e.target.closest('[data-t]'),c=e.target.closest('[data-c]'),g=e.target.closest('[data-g]');
- if(t){type=t.dataset.t;if(type==='trunks'&&color==='#25506e')color='#1d1f1e';pos={img:[150,G[type].y],txt:[150,G[type].y+(type==='one'?55:-55)]};mark('data-t',type);draw()}
- if(g){target=g.dataset.g;mark('data-g',target)}
- if(c)pick(c.dataset.c);
- if(e.target.id==='czdel'){img='';q('czfile').value='';draw()}
+box.insertAdjacentHTML('beforeend','<div id="cz"><style>#cz{display:grid;grid-template-columns:1fr 1.15fr;gap:24px;margin:20px 0;align-items:start}#cz>div{min-width:0}@media(max-width:700px){#cz{grid-template-columns:1fr}#czstage{order:-1}}#czpanel,#czstage{display:grid;gap:12px}.czrow{display:flex;gap:8px;flex-wrap:wrap}.czrow>.btn{flex:1}#cztabs{margin-bottom:14px}.czsw{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.czsw button{width:30px;height:30px;border-radius:50%;border:1px solid #0004;cursor:pointer}.czsw button[aria-pressed=true]{outline:3px solid #8b3dff;outline-offset:1px}#czdrop{border:2px dashed #0003;border-radius:12px;padding:12px;min-height:110px;display:grid;place-content:center stretch;text-align:center}.czgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.czgrid button{aspect-ratio:1;padding:0;border:0;border-radius:8px;overflow:hidden;cursor:grab;background:#0001}.czgrid img{width:100%;height:100%;object-fit:cover}#czsvg{width:100%;touch-action:none;border-radius:16px;background:#eef3f6}#czmodal{position:fixed;inset:0;z-index:200;background:#000a;display:grid;place-items:center;padding:16px;overflow:auto}#czmodal[hidden]{display:none}#czmodal>div{background:#fff;color:#1d2b3a;border-radius:16px;padding:16px;width:min(720px,100%);display:grid;gap:10px;text-align:center}.czpair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.czpair figure{margin:0}</style>'
++'<div><div class="czrow" id="cztabs">'+['item','photos','text'].map(function(t){return '<button type="button" class="btn'+(t===tab?'':' ghost')+'" data-tab="'+t+'">'+t+'</button>'}).join('')+'</div><div id="czpanel"></div></div>'
++'<div id="czstage"><div class="czrow"><button type="button" data-side="front"></button><button type="button" data-side="back"></button></div><svg id="czsvg" viewBox="'+VB+'"></svg>'
++'<div class="czrow" id="czbar"><button type="button" class="btn ghost" data-do="copy">duplicate</button><button type="button" class="btn ghost" data-do="front">bring forward</button><button type="button" class="btn ghost" data-do="del">delete</button></div><button type="button" class="btn" data-do="preview">preview on a model</button></div><div id="czmodal" hidden></div></div>');
+var root=q('#cz'),svg=q('#czsvg'),drag=null;
+root.addEventListener('click',function(ev){
+ var t=ev.target.closest('button');if(!t)return;var d=t.dataset,e=list()[sel];
+ if(d.tab){tab=d.tab;box.querySelectorAll('[data-tab]').forEach(function(n){n.className='btn'+(n===t?'':' ghost')});panel()}
+ else if(d.side){side=d.side;sel=null;draw()}
+ else if(d.type){type=d.type;size='';sel=null;draw()}
+ else if(d.size){size=d.size;panel()}
+ else if(d.color){color=d.color;draw()}
+ else if(d.tcolor&&e){e.fill=d.tcolor;draw()}
+ else if(d.up){addPhoto(uploads[d.up])}
+ else if(d.skin){skin=d.skin;preview()}
+ else if(d.do==='text')add({text:'your text',font:'Arial',fill:color==='#ffffff'?'#000000':'#ffffff',w:120,h:30});
+ else if(d.do==='preview')preview();
+ else if(d.do==='close')q('#czmodal').hidden=true;
+ else if(d.do==='del'&&e){list().splice(sel,1);sel=null;draw()}
+ else if(d.do==='copy'&&e){var c=Object.assign({},e);c.x+=10;c.y+=10;sel=list().push(c)-1;draw()}
+ else if(d.do==='front'&&e){list().splice(sel,1);sel=list().push(e)-1;draw()}
 });
-q('czpick').oninput=function(){pick(this.value)};
-q('czword').oninput=q('czfont').onchange=draw;
-q('czsize').oninput=function(){size=+this.value;draw()};
-q('cztsize').oninput=function(){tsize=+this.value;draw()};
-q('czfile').onchange=function(){
- var f=this.files[0];if(!f)return;
- if(!/^image\//.test(f.type)||f.size>5e6){toast('please choose a picture under 5 mb');this.value='';return}
- var r=new FileReader();r.onload=function(){img=r.result;draw()};r.readAsDataURL(f);
-};
-var drag='',svg=q('czsvg');
-svg.addEventListener('pointerdown',function(e){drag=e.target.id==='czimg'?'img':e.target.id==='cztxt'?'txt':'';if(drag){e.preventDefault();svg.setPointerCapture(e.pointerId)}});
-svg.addEventListener('pointermove',function(e){if(!drag)return;var p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());pos[drag]=[p.x,p.y];draw()});
-svg.addEventListener('pointerup',function(){drag=''});svg.addEventListener('pointercancel',function(){drag=''});
+root.addEventListener('input',function(ev){
+ var t=ev.target,e=list()[sel];
+ if(t.id==='czpick'){color=t.value;canvas()}
+ if(e&&t.id==='czword'){e.text=t.value;canvas()}
+ if(e&&t.id==='czfont'){e.font=t.value;canvas()}
+});
+root.addEventListener('change',function(ev){if(ev.target.id==='czfile')upload(ev.target.files)});
+function pt(ev){return new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse())}
+svg.addEventListener('pointerdown',function(ev){
+ var h=ev.target.closest('[data-h]'),n=ev.target.closest('[data-i]'),p=pt(ev);
+ if(!h){sel=n?+n.dataset.i:null;var x=list()[sel];if(x&&!x.src)tab='text';draw();box.querySelectorAll('[data-tab]').forEach(function(b){b.className='btn'+(b.dataset.tab===tab?'':' ghost')})}
+ var e=list()[sel];if(!e)return;
+ ev.preventDefault();svg.setPointerCapture(ev.pointerId);
+ drag={m:h?h.dataset.h:'move',dx:e.x-p.x,dy:e.y-p.y,d:Math.hypot(p.x-e.x,p.y-e.y)||1,s:e.s};
+});
+svg.addEventListener('pointermove',function(ev){
+ var e=list()[sel];if(!drag||!e)return;var p=pt(ev);
+ if(drag.m==='move'){var c=new DOMPoint(p.x+drag.dx,p.y+drag.dy);if(svg.querySelector('.czout').isPointInFill(c)){e.x=c.x;e.y=c.y}}
+ else if(drag.m==='size')e.s=Math.max(.25,Math.min(4,drag.s*Math.hypot(p.x-e.x,p.y-e.y)/drag.d));
+ else e.r=Math.atan2(p.y-e.y,p.x-e.x)*180/Math.PI-90;
+ svg.querySelector('[data-i="'+sel+'"]').setAttribute('transform',tf(e));handles();
+});
+svg.addEventListener('pointerup',function(){drag=null});svg.addEventListener('pointercancel',function(){drag=null});
+root.addEventListener('dragstart',function(ev){var b=ev.target.closest('[data-up]');if(b)ev.dataTransfer.setData('text/plain',b.dataset.up)});
+root.addEventListener('dragover',function(ev){ev.preventDefault()});
+root.addEventListener('drop',function(ev){
+ ev.preventDefault();
+ var on=ev.target.closest('#czsvg'),p=on?pt(ev):null,i=ev.dataTransfer.getData('text/plain');
+ if(ev.dataTransfer.files.length)upload(ev.dataTransfer.files,p);else if(on&&uploads[i])addPhoto(uploads[i],p);
+});
+document.addEventListener('keydown',function(ev){
+ if(ev.key==='Escape')q('#czmodal').hidden=true;
+ if((ev.key==='Delete'||ev.key==='Backspace')&&sel!==null&&!document.getElementById('page-customize').hidden&&!/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)){ev.preventDefault();list().splice(sel,1);sel=null;draw()}
+});
 draw();
 })();
 });
