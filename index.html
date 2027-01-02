@@ -211,7 +211,6 @@ nav ul a[aria-current="page"]{color:var(--accent);text-decoration:underline dash
 .ph{width:100%;height:100%;object-fit:contain;min-width:0;min-height:0;display:block}
 .cthumb .ph{width:100%;height:100%}
 .thumb,.stage,.cthumb{grid-template:minmax(0,1fr)/minmax(0,1fr)}.thumb .ph,.stage .ph,.cthumb .ph{min-height:0}
-.thumb:has(.ph),.stage:has(.ph),.cthumb:has(.ph){aspect-ratio:auto;display:block;align-self:start}.thumb .ph,.stage .ph,.cthumb .ph{height:auto}
 .tx{position:fixed;inset:0;z-index:100;overflow:hidden;cursor:pointer;perspective:1600px}
 .tx-dim{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#f6f2ea,#ddd6ca)}
 .tx-rig{position:absolute;left:50%;top:50%;width:var(--w);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--w) / -2);transform-style:preserve-3d;will-change:transform}
@@ -387,6 +386,33 @@ html[dir=rtl] #acct{max-width:130px}
 .gnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#0d2b3e;font:400 1.9rem/1 var(--sans);cursor:pointer;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .gnav.prev{left:10px}.gnav.next{right:10px}
 @media(min-width:701px) and (max-width:1000px){header nav ul{gap:10px!important;font-size:.76rem}header nav ul small{display:none}header nav .bag{padding-left:8px;padding-right:8px}}
+.card{background:#fff;color:#0d2b3e;padding:8px;border:1px solid var(--line);display:flex;flex-direction:column}
+.card:hover{border:1px solid var(--accent)}
+.card .thumb{aspect-ratio:3/4;overflow:hidden;position:relative;display:block;border-radius:8px}
+.card .thumb .ph,.card .thumb .alt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.card .thumb svg{position:absolute;inset:18%;width:64%;height:64%}
+.card .thumb .alt{opacity:0;transition:opacity .3s;pointer-events:none}
+@media(hover:hover){.card .thumb:hover .alt{opacity:1}}
+.card .off-tag{left:auto;right:8px}
+.card .pwrap{position:relative}
+.card .sws{position:absolute;right:8px;top:50%;transform:translateY(-50%);flex-direction:column;background:#ffffffd9;padding:7px 5px;border-radius:20px;z-index:2}
+.card .sw{width:18px;height:18px;padding:0}
+.qsizes{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;background:#e4e8ea;margin-top:6px;border-radius:6px;padding:2px}
+.qs{border:0;background:none;color:inherit;font:inherit;font-size:.8rem;min-width:34px;padding:5px 6px;border-radius:4px;cursor:pointer}
+.qs[aria-pressed=true]{background:#f1b5c2;font-weight:700}
+.qs:disabled{opacity:.35;text-decoration:line-through;cursor:default}
+.card h3{font-family:var(--sans);font-weight:700;font-size:1rem;text-transform:uppercase;margin:10px 4px 2px;color:#0d2b3e}
+.card .cat{margin:0 4px 8px;font-size:.75rem;text-transform:uppercase;color:#5b6b75}
+.card .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #d5dde1;margin:auto 4px 0;padding-top:6px}
+.card .foot b{display:flex;gap:8px;flex-wrap:wrap}
+.qadd{border:0;background:none;color:inherit;font-size:1.8rem;line-height:1;cursor:pointer;padding:2px 6px}
+.oos{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 14px;cursor:pointer;font-size:.9rem;position:relative}
+.oos input{position:absolute;opacity:0;width:1px;height:1px}
+.oos i{width:42px;height:24px;border-radius:20px;background:#9aa8b0;position:relative;transition:background .2s}
+.oos i:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.oos input:checked+i{background:var(--accent)}
+.oos input:checked+i:after{transform:translateX(18px)}
+.oos input:focus-visible+i{outline:2px solid var(--ink);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -582,16 +608,31 @@ function addAr(p){
  add(p.label,p.label_ar);add(p.desc,p.desc_ar);(p.details||[]).forEach(function(d,i){add(d,(p.details_ar||[])[i])});
  Object.keys(p.colors_ar||{}).forEach(function(n){add(n,p.colors_ar[n])});
 }
+function thumbIn(p,ci){var il=imgList(p,ci);return pic(p,ci)+(il.length>1?'<img class="alt" loading="lazy" referrerpolicy="no-referrer" src="'+il[1]+'" alt="" onerror="this.remove()">':'')+saleTag(p)}
+function sizeStrip(p,ci){return p.sizes.map(function(z){return '<button type="button" class="qs" data-size="'+esc(z)+'" aria-pressed="false"'+(stockLeft(p,p.colors[ci][0],z)<1?' disabled':'')+'>'+esc(z)+'</button>'}).join('')}
 function cardHtml(p){
  addAr(p);
  state[p.id]=state[p.id]||{c:0};
  var s=state[p.id];if(s.c>=p.colors.length)s.c=0;
- return '<article class="card" data-id="'+p.id+'"><a class="thumb" href="#product-'+p.id+'" aria-label="'+esc(p.name)+'" style="background-color:'+p.bg+'">'+pic(p,s.c)+saleTag(p)+'</a><h3><a href="#product-'+p.id+'">'+p.name+'</a></h3>'
- +'<div class="meta"><span>'+p.label+'</span><b>'+priceHtml(p)+'</b></div>'
- +'<div class="row"><div class="sws">'+p.colors.map(function(c,i){return '<button class="sw" data-c="'+i+'" style="background:'+c[1]+'" aria-label="'+c[0]+'" aria-pressed="'+(i===s.c)+'"></button>'}).join('')+'</div>'+'</div>'
- +'</article>';
+ return '<article class="card" data-id="'+p.id+'"><div class="pwrap"><a class="thumb" href="#product-'+p.id+'" aria-label="'+esc(p.name)+'" style="background-color:'+p.bg+'">'+thumbIn(p,s.c)+'</a>'
+ +'<div class="sws">'+p.colors.map(function(c,i){return '<button class="sw" data-c="'+i+'" style="background:'+c[1]+'" aria-label="'+c[0]+'" aria-pressed="'+(i===s.c)+'"></button>'}).join('')+'</div></div>'
+ +'<div class="qsizes">'+sizeStrip(p,s.c)+'</div><h3><a href="#product-'+p.id+'">'+p.name+'</a></h3><div class="cat">'+p.label+'</div>'
+ +'<div class="foot"><b>'+priceHtml(p)+'</b><button type="button" class="qadd" aria-label="add to bag">+</button></div></article>';
 }
-function renderInto(sel,list){$(sel).innerHTML=list.length?list.map(cardHtml).join(''):'<p class="noord">nothing here yet. check back soon.</p>';$(sel).querySelectorAll('.card').forEach(markCard)}
+var hideOut=false,shownLists={};
+try{hideOut=localStorage.getItem('nm_hideout')==='1'}catch(e){}
+function renderInto(sel,list){
+ shownLists[sel]=list;var box=$(sel);
+ if(!box.previousElementSibling||!box.previousElementSibling.classList.contains('oos'))box.insertAdjacentHTML('beforebegin','<label class="oos"><input type="checkbox" role="switch"><i></i><span>hide out of stock</span></label>');
+ box.previousElementSibling.querySelector('input').checked=hideOut;
+ var show=hideOut?list.filter(function(p){return !allOut(p)}):list;
+ box.innerHTML=show.length?show.map(cardHtml).join(''):'<p class="noord">'+(list.length?'everything here is out of stock right now.':'nothing here yet. check back soon.')+'</p>';
+ box.querySelectorAll('.card').forEach(markCard)}
+document.addEventListener('change',function(e){
+ if(!e.target.closest||!e.target.closest('.oos'))return;
+ hideOut=e.target.checked;try{localStorage.setItem('nm_hideout',hideOut?'1':'0')}catch(x){}
+ Object.keys(shownLists).forEach(function(k){renderInto(k,shownLists[k])});
+});
 function setFilter(){renderInto('#cards-women',PRODUCTS.filter(function(p){return grp(p)==='women'}))}
 function onCardClick(e){
  var card=e.target.closest('.card');if(!card)return;
@@ -600,9 +641,11 @@ function onCardClick(e){
  if(sw){
   state[p.id].c=+sw.dataset.c;
   card.querySelectorAll('.sw').forEach(function(b){b.setAttribute('aria-pressed',b===sw)});
-  card.querySelector('.thumb').innerHTML=pic(p,state[p.id].c)+saleTag(p);markCard(card);return;
+  card.querySelector('.thumb').innerHTML=thumbIn(p,state[p.id].c);card.querySelector('.qsizes').innerHTML=sizeStrip(p,state[p.id].c);markCard(card);return;
  }
- if(e.target.closest('.add')){addToCart(p,state[p.id].c,card.querySelector('select').value,1)}
+ var qs=e.target.closest('.qs');
+ if(qs){card.querySelectorAll('.qs').forEach(function(b){b.setAttribute('aria-pressed',b===qs)});return}
+ if(e.target.closest('.qadd')){var on=card.querySelector('.qs[aria-pressed="true"]');if(on)addToCart(p,state[p.id].c,on.dataset.size,1);else toast('choose a size first')}
 }
 ['#cards-women','#cards-men','#cards-home'].forEach(function(sel){$(sel).addEventListener('click',onCardClick)});
 function fillArt(){
@@ -1662,7 +1705,7 @@ function drawPdp(p){
  ps={c:0,i:0,size:'',q:1};
  addAr(p);var inf=[p.desc||'',p.details||[]];
  var more=PRODUCTS.filter(function(x){return x.id!==p.id&&grp(x)===grp(p)}).map(function(x){
-  return '<a class="card" href="#product-'+x.id+'"><div class="thumb" style="background-color:'+x.bg+'">'+pic(x,0)+saleTag(x)+'</div><h3>'+x.name+'</h3><div class="meta"><span>'+x.label+'</span><b>'+priceHtml(x)+'</b></div></a>'}).join('');
+  return '<a class="card" href="#product-'+x.id+'"><div class="thumb" style="background-color:'+x.bg+'">'+thumbIn(x,0)+'</div><h3>'+x.name+'</h3><div class="meta"><span>'+x.label+'</span><b>'+priceHtml(x)+'</b></div></a>'}).join('');
  $('#pdp').innerHTML='<div class="wrap"><a class="back" href="#'+grp(p)+'">&larr; back to '+(grp(p)==='men'?"men's":"women's")+'</a><div class="pgrid">'
  +'<div><div class="stage" id="pstage" style="background-color:'+p.bg+'">'+stageHtml(p,0,0)+'</div><div id="pthw">'+thumbsHtml(p,0)+'</div></div>'
  +'<div><p class="eyebrow">'+p.label+'</p><h1>'+p.name+'</h1><p class="pprice">'+priceHtml(p)+'</p><p style="color:var(--muted)">'+inf[0]+'</p>'
